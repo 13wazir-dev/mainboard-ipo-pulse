@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from datetime import datetime, timezone, timedelta
 import requests
 
@@ -14,50 +15,70 @@ HEADERS = {
 }
 
 def load_existing():
-    if os.path.exists(OUTPUT_FILE):
-        with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
-    return {"updated_at": "", "ipos": []}
+    if not os.path.exists(OUTPUT_FILE):
+        return []
+    with open(OUTPUT_FILE, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    if isinstance(data, list):
+        return data
+    if isinstance(data, dict) and isinstance(data.get("ipos"), list):
+        return data["ipos"]
+    return []
+
+def parse_float(val, default=0.0):
+    try:
+        nums = re.findall(r"\d+\.?\d*", str(val).replace(",", ""))
+        return float(nums[0]) if nums else default
+    except Exception:
+        return default
 
 def fetch_nse_mainboard():
     session = requests.Session()
     session.headers.update(HEADERS)
-    # Warm-up request to establish NSE session cookies
     session.get("https://www.nseindia.com", timeout=15)
     resp = session.get("https://www.nseindia.com/api/ipo-current-issue", timeout=20)
     resp.raise_for_status()
     raw = resp.json()
 
-    # Keep only Mainboard IPOs (exclude SME series)
     mainboard = []
     for item in raw:
         series = str(item.get("series", "")).upper()
         if series in ("EQ", "MAINBOARD", ""):
+            name = (item.get("companyName") or "").strip()
+            if not name:
+                continue
             mainboard.append({
-                "symbol": item.get("symbol", ""),
-                "name": item.get("companyName", ""),
-                "status": item.get("status", "Open"),
+                "name": name,
                 "openDate": item.get("issueStartDate", ""),
                 "closeDate": item.get("issueEndDate", ""),
-                "priceBand": item.get("issuePrice", ""),
-                "issueSize": item.get("issueSize", ""),
-                "totalSubscription": item.get("noOfTime", "0"),
-                "source": "NSE Official"
+                "totalSub": parse_float(item.get("noOfTime", 0)),
             })
     return mainboard
 
-def merge_records(existing_list, fresh_list):
-    # Preserve existing manual/API GMP & Pros/Cons while updating live dates/subscription
-    by_name = {ipo.get("name", "").lower(): ipo for ipo in existing_list}
+def merge_records(existing_list, fresh_list, now_ist):
+    by_name = {
+        str(ipo.get("name", "")).strip().lower(): ipo
+        for ipo in existing_list
+        if isinstance(ipo, dict) and ipo.get("name")
+    }
+
     for fresh in fresh_list:
         key = fresh["name"].lower()
         if key in by_name:
-            by_name[key].update({k: v for k, v in fresh.items() if v})
-        else:
-            fresh.setdefault("gmp", 0)
-            fresh.setdefault("pros", [])
-            fresh.setdefault("cons", [])
-            by_name[key] = fresh
+            rec = by_name[key]
+            if fresh["openDate"] and "openDate" in rec:
+                rec["openDate"] = fresh["openDate"]
+            if fresh["closeDate"] and "closeDate" in rec:
+                rec["closeDate"] = fresh["closeDate"]
+            if fresh["totalSub"] > 0:
+                if isinstance(rec.get("sub"), dict):
+                    rec["sub"]["total"] = fresh["totalSub"]
+                elif isinstance(rec.get("subscription"), dict):
+                    rec["subscription"]["total"] = fresh["totalSub"]
+                else:
+                    rec["totalSubscription"] = fresh["totalSub"]
+            rec["lastSynced"] = now_ist
+
     return list(by_name.values())
 
 def main():
@@ -67,15 +88,17 @@ def main():
     try:
         fresh = fetch_nse_mainboard()
         if not fresh:
-            print("No active Mainboard IPOs returned; keeping existing snapshot.")
+            print("No active Mainboard IPOs returned; keeping existing array.")
             return
-        merged = merge_records(existing.get("ipos", []), fresh)
-        payload = {"updated_at": now_ist, "count": len(merged), "ipos": merged}
+        merged = merge_records(existing, fresh, now_ist)
+        if not merged:
+            print("Merged list empty; refusing to overwrite ipos.json.")
+            return
+        # Direct JSON array [...] format required by the portal
         with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
-            json.dump(payload, f, indent=2, ensure_ascii=False)
+            json.dump(merged, f, indent=2, ensure_ascii=False)
         print(f"Updated {len(merged)} Mainboard IPOs at {now_ist}")
     except Exception as e:
-        # Crash-safe: never overwrite working data if NSE temporarily blocks cloud IP
         print(f"Fetch skipped due to error (existing ipos.json preserved): {e}")
 
 if __name__ == "__main__":
