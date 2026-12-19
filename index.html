@@ -25,14 +25,6 @@
               DEFAULT: '#00b386',
               dark: '#009973',
               light: '#e6f7f3',
-            },
-            risk: {
-              DEFAULT: '#ef4444',
-              light: '#fef2f2',
-            },
-            amberish: {
-              DEFAULT: '#f59e0b',
-              light: '#fffbeb',
             }
           }
         }
@@ -47,6 +39,8 @@
     ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
     input[type="range"] { accent-color: #00b386; }
     .gauge-circle { transition: stroke-dashoffset 0.55s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.3s ease; }
+    @keyframes spinOnce { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spin-anim { animation: spinOnce 0.75s linear infinite; }
   </style>
 </head>
 
@@ -59,8 +53,8 @@
   <!-- TOP NAVIGATION BAR                                                    -->
   <!-- ===================================================================== -->
   <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Logo -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-[#00b386] flex items-center justify-center text-white shadow-sm shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
@@ -72,30 +66,41 @@
             <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate">
               Mainboard IPO Pulse <span class="text-[#00b386]">India</span>
             </h1>
-            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-[#00b386] border border-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800/60">
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-[#00b386] border border-emerald-200 dark:bg-emerald-950/60 dark:border-emerald-800/60">
               Rule Engine
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden md:block">
-            NSE &amp; BSE Mainboard • Groww-Style RHP Pros/Cons Scoring, Live Subscription &amp; GMP
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden lg:block">
+            NSE &amp; BSE Mainboard • Zero-Click Auto-Sync, Groww-Style RHP Pros/Cons &amp; GMP
           </p>
         </div>
       </div>
 
       <!-- Right Controls -->
-      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-        <span class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#00b386] animate-pulse"></span>
-          Snapshot: 19 Dec 2026, 7:15 PM IST
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Live Sync Status Pill -->
+        <span id="syncStatusPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60 max-w-[230px] truncate">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+          <span class="truncate">Cached / Snapshot</span>
         </span>
 
-        <button onclick="openSyncModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-[#00b386] dark:hover:bg-[#009973] text-white shadow-xs transition cursor-pointer">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <!-- 1-Click Refresh Icon Button -->
+        <button id="quickRefreshBtn" onclick="manualQuickRefresh()" title="Re-fetch ./ipos.json now" aria-label="Refresh IPO Data" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#00b386] hover:text-[#00b386] transition cursor-pointer">
+          <svg id="quickRefreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
-          <span>Daily Auto-Sync</span>
         </button>
 
+        <!-- Daily Auto-Sync Hub Button -->
+        <button onclick="openSyncModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-[#00b386] dark:hover:bg-[#009973] text-white shadow-xs transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          <span class="hidden xs:inline">Auto-Sync Hub</span>
+          <span class="xs:hidden">Sync</span>
+        </button>
+
+        <!-- Theme Toggle -->
         <button onclick="toggleTheme()" aria-label="Toggle Light/Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer">
           <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -113,16 +118,22 @@
   <!-- ===================================================================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
 
+    <!-- Mobile Sync Status Bar -->
+    <div id="mobileSyncStatus" class="sm:hidden flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60">
+      <span>● Cached / Snapshot</span>
+      <button onclick="manualQuickRefresh()" class="underline font-bold">Refresh</button>
+    </div>
+
     <!-- Top KPI Strip -->
     <section id="kpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></section>
 
-    <!-- CORE FEATURE 2: INTERACTIVE STRATEGY WEIGHTS CUSTOMIZER -->
+    <!-- Strategy Presets & Custom Sliders -->
     <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs space-y-3">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#00b386] flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
           </div>
           <div>
@@ -133,7 +144,6 @@
           </div>
         </div>
 
-        <!-- 1-Click Investor Profile Presets -->
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="presetBalanced" onclick="applyPreset('balanced')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
             Balanced (40/40/20)
@@ -144,7 +154,7 @@
           <button id="presetListing" onclick="applyPreset('listing')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
             Listing Hunter (20/40/40)
           </button>
-          <button id="customSliderToggle" onclick="toggleCustomSliders()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#00b386] transition cursor-pointer inline-flex items-center gap-1">
+          <button onclick="toggleCustomSliders()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#00b386] transition cursor-pointer inline-flex items-center gap-1">
             <span>Custom Sliders</span>
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -153,25 +163,25 @@
         </div>
       </div>
 
-      <!-- Collapsible Custom Weight Sliders -->
+      <!-- Collapsible Custom Sliders -->
       <div id="customSlidersPanel" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="space-y-1">
           <div class="flex justify-between text-xs">
-            <span class="font-medium text-slate-700 dark:text-slate-300">Pillar A: Pros/Cons &amp; Fundamentals</span>
+            <span class="font-medium text-slate-700 dark:text-slate-300">Pillar 1: Fundamentals (Pros/Cons)</span>
             <span id="wFundText" class="font-bold text-[#00b386]">40%</span>
           </div>
           <input id="wFundSlider" type="range" min="0" max="100" value="40" oninput="onCustomSliderChange()" class="w-full cursor-pointer" />
         </div>
         <div class="space-y-1">
           <div class="flex justify-between text-xs">
-            <span class="font-medium text-slate-700 dark:text-slate-300">Pillar B: Institutional &amp; Sub Demand</span>
-            <span id="wDemText" class="font-bold text-blue-600 dark:text-blue-400">40%</span>
+            <span class="font-medium text-slate-700 dark:text-slate-300">Pillar 2: Institutional &amp; Sub Demand</span>
+            <span id="wDemText" class="font-bold text-indigo-600 dark:text-indigo-400">40%</span>
           </div>
           <input id="wDemSlider" type="range" min="0" max="100" value="40" oninput="onCustomSliderChange()" class="w-full cursor-pointer" />
         </div>
         <div class="space-y-1">
           <div class="flex justify-between text-xs">
-            <span class="font-medium text-slate-700 dark:text-slate-300">Pillar C: Unofficial GMP Sentiment</span>
+            <span class="font-medium text-slate-700 dark:text-slate-300">Pillar 3: Unofficial GMP Sentiment</span>
             <span id="wGmpText" class="font-bold text-amber-600 dark:text-amber-400">20%</span>
           </div>
           <input id="wGmpSlider" type="range" min="0" max="100" value="20" oninput="onCustomSliderChange()" class="w-full cursor-pointer" />
@@ -179,20 +189,18 @@
       </div>
     </section>
 
-    <!-- Filter Tabs, Search, Sort & View Switcher -->
+    <!-- Filter Tabs, Search, Sort & View Toggle -->
     <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div id="filterTabs" class="flex flex-wrap items-center gap-1.5"></div>
 
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-        <!-- Search -->
         <div class="relative flex-1 sm:w-56">
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          <input id="searchInput" type="text" placeholder="Search company or sector..." oninput="handleSearch(this.value)" class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00b386]" />
+          <input id="searchInput" type="text" placeholder="Search company, symbol, sector..." oninput="handleSearch(this.value)" class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00b386]" />
         </div>
 
-        <!-- Sort -->
         <select id="sortSelect" onchange="handleSort(this.value)" class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00b386] cursor-pointer">
           <option value="score_desc">Sort: Highest Rule Score</option>
           <option value="status">Sort: Open First</option>
@@ -201,7 +209,6 @@
           <option value="size_desc">Sort: Largest Issue Size</option>
         </select>
 
-        <!-- View Switcher -->
         <div class="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800 self-start sm:self-auto">
           <button id="viewGridBtn" onclick="setViewMode('grid')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -231,11 +238,11 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
         <p class="leading-relaxed">
-          <strong>SEBI Compliance &amp; GMP Disclaimer:</strong> Unofficial GMP (Grey Market Premium) data is unregulated and unverified per SEBI's 23 Nov 2026 advisory. Rule-Based Scores and Quant Verdicts are transparent educational summaries derived from RHP strengths/risks, issue structure, and subscription metrics — not SEBI-registered investment advice. Always review the official RHP before investing.
+          <strong>SEBI Compliance &amp; GMP Disclaimer:</strong> Unofficial GMP (Grey Market Premium) is an unregulated, unverified indicator per SEBI's advisory. Rule-Based Scores, Risk Meters, and Verdicts are automated educational/data summaries derived from RHP Pros/Cons, issue structure, and subscription figures — not SEBI-registered investment advice.
         </p>
       </div>
       <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1">
-        <p>Mainboard IPO Pulse India • Snapshot: 19 Dec 2026, 7:15 PM IST • NSE &amp; BSE Mainboard Only</p>
+        <p>Mainboard IPO Pulse India • Zero-Click Auto-Sync Enabled • NSE &amp; BSE Mainboard Only</p>
         <div class="flex items-center gap-4">
           <a href="https://www.nseindia.com/market-data/all-upcoming-issues-ipo" target="_blank" rel="noopener noreferrer" class="hover:text-[#00b386] underline underline-offset-2">NSE IPO</a>
           <a href="https://www.bseindia.com/publicissue.html" target="_blank" rel="noopener noreferrer" class="hover:text-[#00b386] underline underline-offset-2">BSE Public Issues</a>
@@ -246,45 +253,41 @@
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- CORE FEATURE 3: 3-TAB SLIDE-OVER DETAIL DRAWER                        -->
+  <!-- 3-TAB INTERACTIVE DETAIL DRAWER                                       -->
   <!-- ===================================================================== -->
   <div id="ipoDetailModal" class="fixed inset-0 z-50 hidden">
     <div onclick="closeDetailModal()" class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
 
     <div class="absolute inset-y-0 right-0 max-w-2xl w-full bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
-      <!-- Drawer Header -->
       <div id="detailHeader" class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900 flex items-start justify-between gap-3"></div>
 
-      <!-- Drawer 3-Tab Bar -->
       <div class="px-4 sm:px-5 pt-2 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex gap-2 overflow-x-auto">
         <button id="drawerTabBtn1" onclick="switchDrawerTab(1)" class="pb-2.5 px-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer">
-          Rule Opinion &amp; Pros/Cons
+          Opinion &amp; What-If Sandbox
         </button>
         <button id="drawerTabBtn2" onclick="switchDrawerTab(2)" class="pb-2.5 px-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer">
           Subscription &amp; Financials
         </button>
         <button id="drawerTabBtn3" onclick="switchDrawerTab(3)" class="pb-2.5 px-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer">
-          Lot &amp; GMP Calculator
+          Profit Calculator
         </button>
       </div>
 
-      <!-- Drawer Scrollable Body -->
       <div id="detailBody" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5"></div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- CORE FEATURE 4: DAILY AUTO-SYNC & GITHUB ACTIONS DEPLOYMENT HUB       -->
+  <!-- DAILY AUTO-SYNC HUB MODAL (TAB A: REMOTE FEED, TAB B: ADD/EDIT IPO)   -->
   <!-- ===================================================================== -->
   <div id="syncModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
     <div onclick="closeSyncModal()" class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
 
     <div class="relative z-10 max-w-3xl w-full max-h-[90vh] bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
-      <!-- Modal Header -->
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div>
-          <h2 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Daily Auto-Sync &amp; GitHub Actions Hub</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Add/edit IPOs with live Rule Score preview, connect a live JSON feed, or deploy ₹0 daily auto-updates.</p>
+          <h2 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Daily Auto-Sync Hub</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Configure zero-click auto-loading from <code class="font-mono">./ipos.json</code> or enrich auto-added NSE IPOs with GMP &amp; Pros/Cons.</p>
         </div>
         <button onclick="closeSyncModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -293,31 +296,69 @@
         </button>
       </div>
 
-      <!-- Modal Tabs -->
       <div class="px-5 pt-2.5 border-b border-slate-200 dark:border-slate-800 flex gap-2 overflow-x-auto">
-        <button id="syncTabBtn1" onclick="switchSyncTab(1)" class="pb-2.5 px-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer">
-          1. Add / Edit IPO (Live Score)
+        <button id="syncTabBtnA" onclick="switchSyncTab('A')" class="pb-2.5 px-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer">
+          Remote Feed &amp; Backup
         </button>
-        <button id="syncTabBtn2" onclick="switchSyncTab(2)" class="pb-2.5 px-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer">
-          2. Live JSON Feed &amp; Backup
-        </button>
-        <button id="syncTabBtn3" onclick="switchSyncTab(3)" class="pb-2.5 px-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer">
-          3. ₹0 GitHub Daily Auto-Update Kit
+        <button id="syncTabBtnB" onclick="switchSyncTab('B')" class="pb-2.5 px-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap cursor-pointer">
+          Add / Edit IPO (Live Score)
         </button>
       </div>
 
-      <!-- Modal Body -->
       <div class="p-5 overflow-y-auto flex-1 space-y-4">
-        <!-- TAB 1: Manual Form + Live Rule Score Preview -->
-        <div id="syncTab1" class="space-y-4">
+        <!-- TAB A: Remote Feed & Backup -->
+        <div id="syncTabA" class="space-y-4 text-xs sm:text-sm">
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-slate-900 dark:text-white">Remote Auto-Updating JSON Feed</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Accepts both direct JSON arrays <code class="font-mono">[...]</code> and <code class="font-mono">{ ipos: [...] }</code>.</p>
+              </div>
+              <label class="inline-flex items-center gap-2 cursor-pointer shrink-0">
+                <input id="autoSyncToggle" type="checkbox" onchange="toggleAutoSyncSetting(this.checked)" class="w-4 h-4 accent-[#00b386] rounded cursor-pointer" />
+                <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Auto-Sync on Load</span>
+              </label>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="remoteFeedUrl" type="text" placeholder="./ipos.json" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono" />
+              <button onclick="saveFeedAndSyncNow()" class="px-4 py-2 rounded-xl bg-[#00b386] hover:bg-[#009973] text-white text-xs font-semibold whitespace-nowrap cursor-pointer">
+                Fetch &amp; Sync Now
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+              <h4 class="font-bold text-xs text-slate-900 dark:text-white">Export JSON</h4>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Download <code class="font-mono">ipos.json</code> to commit to GitHub.</p>
+              <button onclick="exportJsonFile()" class="w-full py-2 rounded-xl border border-slate-300 dark:border-slate-600 font-semibold text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">Download ipos.json</button>
+            </div>
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+              <h4 class="font-bold text-xs text-slate-900 dark:text-white">Import JSON</h4>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Load any local <code class="font-mono">.json</code> array or backup.</p>
+              <label class="block w-full text-center py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs hover:opacity-90 transition cursor-pointer">
+                Upload JSON
+                <input type="file" accept=".json" onchange="importJsonFile(event)" class="hidden" />
+              </label>
+            </div>
+            <div class="p-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20 space-y-2">
+              <h4 class="font-bold text-xs text-rose-700 dark:text-rose-300">Reset Snapshot</h4>
+              <p class="text-[11px] text-rose-600/80 dark:text-rose-400/80">Restore built-in 19 Dec 2026 data.</p>
+              <button onclick="resetToDefaultSnapshot()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition cursor-pointer">Reset Data</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB B: Add / Edit IPO -->
+        <div id="syncTabB" class="hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
             <div class="flex items-center gap-2 flex-1 min-w-[200px]">
-              <label for="editExistingSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">Edit Existing:</label>
+              <label for="editExistingSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">Select IPO:</label>
               <select id="editExistingSelect" onchange="loadIpoIntoForm(this.value)" class="flex-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5"></select>
             </div>
-            <!-- Live Score Preview Pill -->
             <div id="formLiveScoreBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-              Live Rule Score: <span class="text-[#00b386]">—/100</span>
+              Live Score: <span class="text-[#00b386]">—/100</span>
             </div>
           </div>
 
@@ -325,7 +366,11 @@
             <input type="hidden" id="formId" />
             <div class="sm:col-span-2">
               <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Company Name *</label>
-              <input id="formName" required type="text" placeholder="e.g., Nova Precision Ltd." class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              <input id="formName" required type="text" placeholder="e.g., Nova Precision Limited" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Symbol</label>
+              <input id="formSymbol" type="text" placeholder="e.g., NOVAPREC" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 uppercase" />
             </div>
             <div>
               <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Status *</label>
@@ -336,38 +381,42 @@
               </select>
             </div>
             <div>
-              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Sector *</label>
-              <input id="formSector" required type="text" placeholder="e.g., Specialty Chemicals" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Sector</label>
+              <input id="formSector" type="text" placeholder="e.g., Specialty Chemicals" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
             </div>
             <div>
-              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">IPO Dates *</label>
-              <input id="formDates" required type="text" placeholder="22 Dec – 24 Dec 2026" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Lot Size (Shares)</label>
+              <input id="formLotSize" type="number" placeholder="35" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
             </div>
             <div>
-              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Lot Size (Shares) *</label>
-              <input id="formLotSize" required type="number" placeholder="35" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Open Date</label>
+              <input id="formOpenDate" type="text" placeholder="22 Dec 2026" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
             </div>
             <div>
-              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Price Low (₹) *</label>
-              <input id="formPriceLow" required type="number" step="0.5" placeholder="400" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Close Date</label>
+              <input id="formCloseDate" type="text" placeholder="24 Dec 2026" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
             </div>
             <div>
-              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Price High (₹) *</label>
-              <input id="formPriceHigh" required type="number" step="0.5" placeholder="420" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Issue Size (₹ Cr)</label>
+              <input id="formIssueSizeCr" type="number" step="0.01" placeholder="500" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Price Low (₹)</label>
+              <input id="formPriceLow" type="number" step="0.5" placeholder="400" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Price High (₹)</label>
+              <input id="formPriceHigh" type="number" step="0.5" placeholder="420" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
             </div>
             <div>
               <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Unofficial GMP (₹)</label>
               <input id="formGmp" type="number" step="0.5" placeholder="45" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
             </div>
             <div>
-              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Fresh Issue (₹ Cr)</label>
-              <input id="formFreshCr" type="number" step="0.01" placeholder="500" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Fresh Issue (%)</label>
+              <input id="formFreshPct" type="number" min="0" max="100" step="0.1" placeholder="70" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
             </div>
-            <div>
-              <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">OFS (₹ Cr)</label>
-              <input id="formOfsCr" type="number" step="0.01" placeholder="150" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
-            </div>
-            <div class="grid grid-cols-3 gap-1.5">
+            <div class="sm:col-span-2 grid grid-cols-4 gap-1.5">
               <div>
                 <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">QIB (x)</label>
                 <input id="formSubQib" type="number" step="0.01" placeholder="0" class="w-full px-2 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
@@ -377,18 +426,22 @@
                 <input id="formSubNii" type="number" step="0.01" placeholder="0" class="w-full px-2 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
               </div>
               <div>
-                <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Ret (x)</label>
+                <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Retail (x)</label>
                 <input id="formSubRetail" type="number" step="0.01" placeholder="0" class="w-full px-2 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+              </div>
+              <div>
+                <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Total (x)</label>
+                <input id="formSubTotal" type="number" step="0.01" placeholder="0" class="w-full px-2 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
               </div>
             </div>
             <div class="sm:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block font-semibold text-[#00b386] mb-1">Strengths / Pros (One per line)</label>
-                <textarea id="formPros" rows="3" placeholder="Market leader with strong 30% revenue CAGR&#10;80% fresh issue for capex and debt repayment" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea>
+                <textarea id="formPros" rows="3" placeholder="Market leader with strong revenue growth&#10;High ROE and fresh issue for capex" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea>
               </div>
               <div>
                 <label class="block font-semibold text-rose-500 mb-1">Risks / Cons (One per line)</label>
-                <textarea id="formCons" rows="3" placeholder="High customer concentration risk&#10;Stretched valuation relative to peers" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea>
+                <textarea id="formCons" rows="3" placeholder="High customer concentration&#10;Stretched valuation vs peers" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea>
               </div>
             </div>
             <div class="sm:col-span-3 flex justify-end gap-2 pt-1">
@@ -397,511 +450,549 @@
             </div>
           </form>
         </div>
-
-        <!-- TAB 2: Live JSON Feed & Backup -->
-        <div id="syncTab2" class="hidden space-y-4 text-xs sm:text-sm">
-          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 space-y-3">
-            <h3 class="font-bold text-slate-900 dark:text-white">Connect Remote Auto-Updating JSON Feed</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              Paste your GitHub Pages or Raw GitHub <code class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700">data/ipos.json</code> URL. The portal will fetch it and run the Rule Engine automatically.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="remoteFeedUrl" type="url" placeholder="https://raw.githubusercontent.com/username/ipo-pulse/main/data/ipos.json" class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" />
-              <button onclick="fetchRemoteJson()" class="px-4 py-2 rounded-xl bg-[#00b386] hover:bg-[#009973] text-white text-xs font-semibold whitespace-nowrap cursor-pointer">
-                Fetch &amp; Sync Now
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
-              <h4 class="font-bold text-xs text-slate-900 dark:text-white">Export JSON</h4>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Download all 10+ IPOs as <code class="font-mono">ipos.json</code>.</p>
-              <button onclick="exportJsonFile()" class="w-full py-2 rounded-xl border border-slate-300 dark:border-slate-600 font-semibold text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">Download JSON</button>
-            </div>
-            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
-              <h4 class="font-bold text-xs text-slate-900 dark:text-white">Import JSON</h4>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Restore from a local <code class="font-mono">.json</code> backup.</p>
-              <label class="block w-full text-center py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-semibold text-xs hover:opacity-90 transition cursor-pointer">
-                Upload JSON
-                <input type="file" accept=".json" onchange="importJsonFile(event)" class="hidden" />
-              </label>
-            </div>
-            <div class="p-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20 space-y-2">
-              <h4 class="font-bold text-xs text-rose-700 dark:text-rose-300">Reset Snapshot</h4>
-              <p class="text-[11px] text-rose-600/80 dark:text-rose-400/80">Restore verified 19 Dec 2026 data.</p>
-              <button onclick="resetToDefaultSnapshot()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs transition cursor-pointer">Reset Data</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: ₹0 GitHub Daily Auto-Update Kit -->
-        <div id="syncTab3" class="hidden space-y-4 text-xs">
-          <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-900 dark:text-emerald-200 space-y-1.5">
-            <div class="font-bold">4-Step ₹0 Deployment Guide (GitHub Pages + Actions)</div>
-            <ol class="list-decimal pl-4 space-y-1 text-[11px]">
-              <li>Create a free public GitHub repository and upload this HTML file as <code class="font-mono">index.html</code>.</li>
-              <li>Add <code class="font-mono">.github/workflows/daily-update.yml</code> and <code class="font-mono">scripts/fetch_ipos.py</code> using the snippets below.</li>
-              <li>Enable <strong>GitHub Pages</strong> (Settings → Pages → Branch: <code class="font-mono">main</code>).</li>
-              <li>GitHub Actions will auto-update <code class="font-mono">data/ipos.json</code> at <strong>9:30 AM, 1:00 PM &amp; 5:30 PM IST</strong> daily — paste the raw JSON URL in Tab 2!</li>
-            </ol>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-slate-800 dark:text-slate-200">1. .github/workflows/daily-update.yml</span>
-              <button onclick="copySnippet('ghActionSnippet')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-semibold cursor-pointer">Copy YAML</button>
-            </div>
-            <pre id="ghActionSnippet" class="p-3 rounded-xl bg-slate-900 text-slate-100 overflow-x-auto text-[11px] leading-relaxed font-mono">name: Daily Mainboard IPO Auto-Sync
-on:
-  schedule:
-    - cron: '0 4 * * 1-6'   # 9:30 AM IST (Mon-Sat)
-    - cron: '30 7 * * 1-6'  # 1:00 PM IST (Mon-Sat)
-    - cron: '0 12 * * 1-6'  # 5:30 PM IST (Mon-Sat)
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-jobs:
-  sync-mainboard-ipos:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install requests
-      - run: python scripts/fetch_ipos.py
-      - run: |
-          git config user.name "IPO Pulse Bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add data/ipos.json
-          git commit -m "Auto-update Mainboard IPOs & Rule Scores" || exit 0
-          git push</pre>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-slate-800 dark:text-slate-200">2. scripts/fetch_ipos.py (Mainboard Fetcher + Rule Engine)</span>
-              <button onclick="copySnippet('pythonSnippet')" class="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-semibold cursor-pointer">Copy Python</button>
-            </div>
-            <pre id="pythonSnippet" class="p-3 rounded-xl bg-slate-900 text-slate-100 overflow-x-auto text-[11px] leading-relaxed font-mono">import json, os, re, requests
-from datetime import datetime
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
-    "Accept": "application/json",
-    "Referer": "https://www.nseindia.com/market-data/all-upcoming-issues-ipo"
-}
-
-def score_pros_cons(pros, cons, fresh_cr, ofs_cr):
-    score = 50
-    total = (fresh_cr or 0) + (ofs_cr or 0)
-    if total > 0:
-        fresh_pct = (fresh_cr / total) * 100
-        if fresh_pct >= 80: score += 16
-        elif fresh_pct >= 55: score += 8
-        elif fresh_pct == 0: score -= 22
-        elif (100 - fresh_pct) >= 60: score -= 12
-    for p in pros:
-        t = p.lower()
-        if re.search(r"leader|largest|iconic|moat|diversified", t): score += 8
-        if re.search(r"growth|cagr|rising|expanding|pat", t): score += 8
-        if re.search(r"margin|ronw|ebitda|superior", t): score += 7
-        if re.search(r"reasonable valuation|peer median|attractive p/e", t): score += 8
-        if re.search(r"debt repayment|capex|fresh issue|order book|in-house", t): score += 6
-    for c in cons:
-        t = c.lower()
-        if re.search(r"sfio|ed |cbi|debarment|legal dispute|inquiry|probe", t): score -= 26
-        if re.search(r"declining revenue|declining pat|negative cagr", t): score -= 16
-        if re.search(r"negative operating cash flow", t): score -= 12
-        if re.search(r"stretched valuation|expensive|premium price-to-book", t): score -= 12
-        if re.search(r"concentration|single-product|single client|leased land", t): score -= 9
-    return max(0, min(100, score))
-
-def main():
-    s = requests.Session()
-    s.get("https://www.nseindia.com", headers=HEADERS, timeout=15)
-    res = s.get("https://www.nseindia.com/api/ipo-current-issue", headers=HEADERS, timeout=15)
-    raw = res.json() if res.ok else []
-    mainboard = [i for i in raw if str(i.get("series", "")).upper() != "SME"]
-    os.makedirs("data", exist_ok=True)
-    with open("data/ipos.json", "w", encoding="utf-8") as f:
-        json.dump(mainboard, f, indent=2)
-    print(f"[{datetime.utcnow().isoformat()}] Synced {len(mainboard)} Mainboard IPOs.")
-
-if __name__ == "__main__":
-    main()</pre>
-          </div>
-        </div>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION JAVASCRIPT & TRANSPARENT RULE-BASED OPINION ENGINE        -->
+  <!-- APPLICATION JAVASCRIPT: NORMALIZER, AUTO-LOADER & RULE ENGINE         -->
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
-    // 1. VERIFIED MAINBOARD IPO DATASET (SNAPSHOT: 19 DEC 2026, 7:15 PM IST)
+    // 1. VERIFIED FALLBACK SNAPSHOT (19 DEC 2026 — 10 MAINBOARD IPOS)
+    //    Exact unified schema matching fetch_ipos.py
     // =========================================================================
     const DEFAULT_IPO_DATA = [
       {
         id: "anjali-labtech",
+        symbol: "ANJALILAB",
         name: "Anjali Labtech Limited",
-        status: "Open",
-        dates: "18 Dec – 22 Dec 2026",
-        allotment: "23 Dec 2026",
-        listing: "28 Dec 2026",
         sector: "Lab-Grown Diamonds & Tech",
-        exchange: "NSE, BSE",
-        priceLow: 512, priceHigh: 539, lotSize: 27, minInv: 14553,
-        issueSizeCr: 1100, freshCr: 925, ofsCr: 175,
+        status: "Open",
+        openDate: "18 Dec 2026",
+        closeDate: "22 Dec 2026",
+        allotmentDate: "23 Dec 2026",
+        listingDate: "28 Dec 2026",
+        priceLow: 512,
+        priceHigh: 539,
+        lotSize: 27,
+        issueSizeCr: 1100,
+        freshPct: 84.1,
+        ofsPct: 15.9,
         gmp: 266,
-        sub: { total: 2.91, qib: 0.01, nii: 6.69, snii: 5.82, bnii: 7.12, retail: 2.95, dayNote: "Day 2 (19 Dec, 5:37 PM)" },
-        financials: { revFY26: "₹615.5 Cr", revGrowth: "+66.1% 2Y CAGR", patFY26: "₹200.9 Cr", patMargin: "32.6%", ronw: "31.4%", pe: "29.5x" },
+        gmpUpdated: "19 Dec 2026, 7:15 PM IST",
+        sub: { qib: 0.01, nii: 6.69, sNii: 5.82, bNii: 7.12, retail: 2.95, total: 2.91 },
+        financials: { revGrowthPct: 66.1, patGrowthPct: 37.0, roePct: 31.4, debtToEquity: 0.18, peRatio: 29.5 },
         pros: [
           "In-house MPCVD diamond-growing machine manufacturing reduces external supplier dependence",
-          "Robotic diamond polishing drives industry-leading 32.6% PAT margin and 66% revenue CAGR (FY24–26)",
-          "84% fresh issue (₹925 Cr) dedicated to Surat Corporate House capex expansion and debt repayment",
-          "Strong revenue and profit growth with FY26 PAT rising 37% YoY to ₹200.92 Cr"
+          "Robotic diamond polishing drives industry-leading 32.6% PAT margin and 66% revenue growth",
+          "84% fresh issue for capex expansion and low debt balance sheet",
+          "High ROE of 31.4% with consistent PAT growth"
         ],
         cons: [
-          "High exposure to global lab-grown diamond price volatility and export forex fluctuations",
-          "Capital-intensive expansion project in Surat carries execution timeline risk",
-          "QIB institutional subscription still awaited before final bidding day (22 Dec)"
-        ]
+          "Exposure to global lab-grown diamond price volatility and export forex fluctuations",
+          "Capital-intensive Surat expansion carries execution timeline risk",
+          "QIB institutional subscription still awaited before final bidding day"
+        ],
+        summary: "High-margin lab-grown diamond tech play with strong capex-backed fresh issue and robust unofficial GMP.",
+        source: "Verified Snapshot",
+        lastSynced: "19 Dec 2026, 7:15 PM IST"
       },
       {
         id: "carlsberg-india",
+        symbol: "CARLSBERG",
         name: "Carlsberg India Limited",
-        status: "Open",
-        dates: "17 Dec – 21 Dec 2026",
-        allotment: "22 Dec 2026",
-        listing: "24 Dec 2026",
         sector: "Alcobev & Breweries",
-        exchange: "NSE, BSE",
-        priceLow: 404, priceHigh: 425, lotSize: 35, minInv: 14875,
-        issueSizeCr: 3672.80, freshCr: 0, ofsCr: 3672.80,
+        status: "Open",
+        openDate: "17 Dec 2026",
+        closeDate: "21 Dec 2026",
+        allotmentDate: "22 Dec 2026",
+        listingDate: "24 Dec 2026",
+        priceLow: 404,
+        priceHigh: 425,
+        lotSize: 35,
+        issueSizeCr: 3672.8,
+        freshPct: 0,
+        ofsPct: 100,
         gmp: 91,
-        sub: { total: 2.32, qib: 0.28, nii: 5.44, snii: 6.10, bnii: 5.11, retail: 2.15, dayNote: "Day 2 (19 Dec, 5:30 PM)" },
-        financials: { revFY26: "₹8,708.8 Cr", revGrowth: "+14.6% Net CAGR", patFY26: "₹534.5 Cr", patMargin: "6.1%", ronw: "24.2%", pe: "44.8x" },
+        gmpUpdated: "19 Dec 2026, 7:15 PM IST",
+        sub: { qib: 0.28, nii: 5.44, sNii: 6.10, bNii: 5.11, retail: 2.15, total: 2.32 },
+        financials: { revGrowthPct: 14.6, patGrowthPct: 22.0, roePct: 24.2, debtToEquity: 0.12, peRatio: 44.8 },
         pros: [
-          "Market leader portfolio of iconic global brands (Tuborg, Carlsberg) across mainstream and premium beer tiers",
-          "Direct presence across 21 Indian markets reaching 80,000 outlets via 7 owned breweries and 9 co-manufacturing units",
-          "Strong 20.9% EBITDA margin with consistent PAT growth (+22% YoY to ₹534.5 Cr in FY26)",
-          "Backed by Carlsberg Group's 178 years of global brewing heritage"
+          "Market leader portfolio of iconic global brands (Tuborg, Carlsberg) across mainstream and premium beer",
+          "Pan-India distribution across 80,000 outlets with 7 owned breweries and 9 co-manufacturing units",
+          "Strong 24.2% ROE and consistent PAT growth (+22% YoY) with low debt"
         ],
         cons: [
-          "100% Offer for Sale (₹3,672.8 Cr) — zero fresh capital enters the company for growth",
-          "Heavy single-product concentration: 69.69% of gross sales depend on Tuborg Strong",
-          "High geographic concentration with top 7 states generating 90.3% of gross sales",
+          "100% Offer for Sale (₹3,672.8 Cr) — zero fresh capital enters the company",
+          "Heavy single-product concentration with Tuborg Strong contributing ~70% of gross sales",
           "Strict state-level excise regulation and alcohol taxation policy risk"
-        ]
+        ],
+        summary: "Iconic alcobev market leader with strong GMP, offset by a 100% OFS structure.",
+        source: "Verified Snapshot",
+        lastSynced: "19 Dec 2026, 7:15 PM IST"
       },
       {
         id: "appl-containers",
+        symbol: "APPLCONT",
         name: "APPL Containers Limited",
-        status: "Open",
-        dates: "17 Dec – 21 Dec 2026",
-        allotment: "22 Dec 2026",
-        listing: "24 Dec 2026",
         sector: "Industrial Products & Containers",
-        exchange: "NSE, BSE",
-        priceLow: 774, priceHigh: 819, lotSize: 18, minInv: 14742,
-        issueSizeCr: 306.72, freshCr: 100.74, ofsCr: 205.98,
+        status: "Open",
+        openDate: "17 Dec 2026",
+        closeDate: "21 Dec 2026",
+        allotmentDate: "22 Dec 2026",
+        listingDate: "24 Dec 2026",
+        priceLow: 774,
+        priceHigh: 819,
+        lotSize: 18,
+        issueSizeCr: 306.72,
+        freshPct: 32.8,
+        ofsPct: 67.2,
         gmp: 25,
-        sub: { total: 3.73, qib: 10.71, nii: 0.71, snii: 0.65, bnii: 0.74, retail: 1.03, dayNote: "Day 2 (18 Dec, 5:00 PM)" },
-        financials: { revFY26: "₹117.6 Cr", revGrowth: "-30.6% 2Y CAGR", patFY26: "₹15.7 Cr", patMargin: "13.4%", ronw: "16.8%", pe: "69.8x" },
+        gmpUpdated: "19 Dec 2026, 7:15 PM IST",
+        sub: { qib: 10.71, nii: 0.71, sNii: 0.65, bNii: 0.74, retail: 1.03, total: 3.73 },
+        financials: { revGrowthPct: -30.6, patGrowthPct: -18.4, roePct: 16.8, debtToEquity: 0.45, peRatio: 69.8 },
         pros: [
-          "Strong institutional demand with QIB category oversubscribed 10.71x by Day 2",
-          "Healthy 16.84% RoNW and expanding 13.4% PAT margin in niche shipping container manufacturing",
-          "Fresh issue proceeds utilized for ₹16 Cr debt repayment and ₹55 Cr working capital expansion",
-          "Diversified into container leasing in FY26 alongside Bhavnagar manufacturing base"
+          "Strong QIB institutional demand (10.71x subscribed by Day 2)",
+          "Healthy 16.8% ROE and expanding 13.4% PAT margin in niche container manufacturing",
+          "Fresh issue proceeds used for debt repayment and working capital"
         ],
         cons: [
-          "High 67.2% Offer for Sale component (₹205.98 Cr out of ₹306.72 Cr)",
-          "Declining revenue and declining profit trend over FY24–FY26 (-30.6% revenue CAGR)",
-          "Stretched valuation multiple relative to recent earnings dip and cyclical logistics demand"
-        ]
+          "High 67.2% Offer for Sale component",
+          "Declining revenue and declining PAT trend over FY24–FY26",
+          "Stretched valuation at 69.8x P/E relative to earnings contraction"
+        ],
+        summary: "Heavy QIB interest contrasts with declining top-line trend and rich valuation.",
+        source: "Verified Snapshot",
+        lastSynced: "19 Dec 2026, 7:15 PM IST"
       },
       {
         id: "ujin-pharma",
+        symbol: "UJINPHARMA",
         name: "Ujin Pharma Limited",
-        status: "Open",
-        dates: "17 Dec – 21 Dec 2026",
-        allotment: "22 Dec 2026",
-        listing: "24 Dec 2026",
         sector: "Pharma & Specialty Chemicals",
-        exchange: "NSE, BSE",
-        priceLow: 145, priceHigh: 153, lotSize: 90, minInv: 13770,
-        issueSizeCr: 293.02, freshCr: 181.60, ofsCr: 111.42,
+        status: "Open",
+        openDate: "17 Dec 2026",
+        closeDate: "21 Dec 2026",
+        allotmentDate: "22 Dec 2026",
+        listingDate: "24 Dec 2026",
+        priceLow: 145,
+        priceHigh: 153,
+        lotSize: 90,
+        issueSizeCr: 293.02,
+        freshPct: 62.0,
+        ofsPct: 38.0,
         gmp: 5.5,
-        sub: { total: 1.42, qib: 2.76, nii: 1.86, snii: 0.70, bnii: 2.43, retail: 0.46, dayNote: "Day 2 (18 Dec, 5:55 PM)" },
-        financials: { revFY26: "₹2,211.3 Cr", revGrowth: "+35.2% YoY", patFY26: "₹45.2 Cr", patMargin: "2.04%", ronw: "19.5%", pe: "18.6x" },
+        gmpUpdated: "19 Dec 2026, 7:15 PM IST",
+        sub: { qib: 2.76, nii: 1.86, sNii: 0.70, bNii: 2.43, retail: 0.46, total: 1.42 },
+        financials: { revGrowthPct: 35.2, patGrowthPct: 48.5, roePct: 19.5, debtToEquity: 0.62, peRatio: 18.6 },
         pros: [
-          "Reasonable valuation at ~18.6x pre-IPO P/E compared to listed peer median of 37.35x",
-          "Strong FY26 revenue growth (+35% YoY to ₹2,211 Cr) and sharp PAT expansion to ₹45.16 Cr",
-          "62% fresh issue directed toward ₹32 Cr debt repayment and Altra Pharma-Chem subsidiary acquisition",
-          "Established long-term customer relationships across 177+ pharma and agrochem clients"
+          "Reasonable valuation at 18.6x P/E compared to listed peer median of 37.3x",
+          "Strong FY26 revenue growth (+35.2% YoY) and high ROE of 19.5%",
+          "62% fresh issue directed toward debt repayment and subsidiary acquisition"
         ],
         cons: [
-          "Very thin PAT margin of 2.04% reflecting trading-heavy chemical distribution model",
-          "Moderate 38% Offer for Sale component with muted retail interest so far (0.46x)",
-          "Working-capital intensive supply chain sensitive to raw material price swings"
-        ]
+          "Very thin PAT margin (~2.0%) reflecting trading-heavy distribution model",
+          "Muted retail subscription (0.46x) and modest grey market sentiment",
+          "Working-capital intensive supply chain sensitive to raw material swings"
+        ],
+        summary: "Reasonably valued pharma-chem distributor with strong growth but thin margins.",
+        source: "Verified Snapshot",
+        lastSynced: "19 Dec 2026, 7:15 PM IST"
       },
       {
         id: "hotel-polo-towers",
+        symbol: "POLOTOWERS",
         name: "Hotel Polo Towers Limited",
-        status: "Open",
-        dates: "17 Dec – 21 Dec 2026",
-        allotment: "22 Dec 2026",
-        listing: "24 Dec 2026",
         sector: "Hospitality & Hotels",
-        exchange: "NSE, BSE",
-        priceLow: 255, priceHigh: 268, lotSize: 55, minInv: 14740,
-        issueSizeCr: 418.00, freshCr: 250.00, ofsCr: 168.00,
+        status: "Open",
+        openDate: "17 Dec 2026",
+        closeDate: "21 Dec 2026",
+        allotmentDate: "22 Dec 2026",
+        listingDate: "24 Dec 2026",
+        priceLow: 255,
+        priceHigh: 268,
+        lotSize: 55,
+        issueSizeCr: 418.0,
+        freshPct: 59.8,
+        ofsPct: 40.2,
         gmp: 0,
-        sub: { total: 0.09, qib: 0.00, nii: 0.25, snii: 0.04, bnii: 0.35, retail: 0.07, dayNote: "Day 2 (18 Dec, 5:07 PM)" },
-        financials: { revFY26: "₹131.3 Cr", revGrowth: "+11.3% YoY", patFY26: "₹21.7 Cr", patMargin: "15.8%", ronw: "16.6%", pe: "71.7x" },
+        gmpUpdated: "19 Dec 2026, 7:15 PM IST",
+        sub: { qib: 0.0, nii: 0.25, sNii: 0.04, bNii: 0.35, retail: 0.07, total: 0.09 },
+        financials: { revGrowthPct: 11.3, patGrowthPct: -2.0, roePct: 16.6, debtToEquity: 0.78, peRatio: 71.7 },
         pros: [
-          "Largest hotel group in Northeast India's 7 Sister States with 42.1% EBITDA margin",
-          "Diversified revenue mix with Food & Beverages contributing 39.8% in FY26",
-          "Expansion pipeline of 10 hotels adding 750+ keys plus ₹41.4 Cr debt repayment from fresh issue"
+          "Market leader hotel group in Northeast India with 42.1% EBITDA margin",
+          "Expansion pipeline of 10 hotels adding 750+ keys plus debt repayment from fresh issue"
         ],
         cons: [
-          "Past regulatory inquiries from SFIO, ED and CBI linked to Rose Valley plus ₹17.57 Cr Kolkata floatel legal dispute",
-          "Stretched valuation at 71.7x pre-IPO P/E — more expensive than Indian Hotels (62.3x) and EIH (33.3x)",
-          "High geographic concentration with 80.3% revenue from Northeast India and all properties on leased land",
-          "Declining PAT in FY26 (-2% YoY) alongside weak 0.09x subscription and zero QIB bids so far"
-        ]
+          "Past regulatory inquiries from SFIO, ED and CBI plus ongoing legal dispute",
+          "Stretched valuation at 71.7x P/E — more expensive than larger listed peers",
+          "Declining PAT (-2% YoY), high geographic concentration, and all properties on leased land"
+        ],
+        summary: "Regional hospitality leader weighed down by regulatory red flags, rich P/E, and weak demand.",
+        source: "Verified Snapshot",
+        lastSynced: "19 Dec 2026, 7:15 PM IST"
       },
       {
         id: "sagar-defence",
+        symbol: "SAGARDEF",
         name: "Sagar Defence Engineering Limited",
-        status: "Upcoming",
-        dates: "22 Dec – 24 Dec 2026",
-        allotment: "28 Dec 2026",
-        listing: "30 Dec 2026",
         sector: "Defence Tech & Unmanned Systems",
-        exchange: "NSE, BSE",
-        priceLow: 93, priceHigh: 98, lotSize: 153, minInv: 14994,
-        issueSizeCr: 3409.29, freshCr: 1199.79, ofsCr: 2209.50,
+        status: "Upcoming",
+        openDate: "22 Dec 2026",
+        closeDate: "24 Dec 2026",
+        allotmentDate: "28 Dec 2026",
+        listingDate: "30 Dec 2026",
+        priceLow: 93,
+        priceHigh: 98,
+        lotSize: 153,
+        issueSizeCr: 3409.29,
+        freshPct: 35.2,
+        ofsPct: 64.8,
         gmp: 27,
-        sub: { total: 0, qib: 0, nii: 0, snii: 0, bnii: 0, retail: 0, dayNote: "Opens 22 Dec 2026" },
-        financials: { revFY26: "₹254.6 Cr", revGrowth: "+153.9% 2Y CAGR", patFY26: "₹87.9 Cr", patMargin: "34.5%", ronw: "29.8%", pe: "92.0x" },
+        gmpUpdated: "19 Dec 2026, 7:15 PM IST",
+        sub: { qib: 0, nii: 0, sNii: 0, bNii: 0, retail: 0, total: 0 },
+        financials: { revGrowthPct: 153.9, patGrowthPct: 142.0, roePct: 29.8, debtToEquity: 0.14, peRatio: 92.0 },
         pros: [
-          "Explosive defence-tech growth with 153.9% revenue CAGR and 34.5% PAT margin in FY26",
+          "Explosive defence-tech revenue growth (153.9% CAGR) and 34.5% PAT margin",
           "Niche moat in autonomous unmanned marine and defence engineering systems",
-          "₹1,200 Cr fresh issue funds R&D, capex expansion and indigenous defence manufacturing"
+          "High ROE (29.8%), low debt, and ₹1,200 Cr fresh issue for R&D and capex"
         ],
         cons: [
           "High 64.8% Offer for Sale component (₹2,209.5 Cr promoter/investor exit)",
-          "Stretched valuation multiple on a ₹255 Cr revenue base",
-          "Heavy dependence on government defence procurement cycles and lumpy order execution"
-        ]
+          "Stretched valuation at 92x P/E on a ₹255 Cr revenue base",
+          "Heavy dependence on government defence procurement cycles"
+        ],
+        summary: "High-growth defence tech moat with strong pre-open GMP, balanced by high OFS and valuation.",
+        source: "Verified Snapshot",
+        lastSynced: "19 Dec 2026, 7:15 PM IST"
       },
       {
         id: "supreet-chemicals",
+        symbol: "SUPREET",
         name: "Supreet Chemicals Limited",
-        status: "Upcoming",
-        dates: "22 Dec – 24 Dec 2026",
-        allotment: "28 Dec 2026",
-        listing: "30 Dec 2026",
         sector: "Specialty Chemicals",
-        exchange: "NSE, BSE",
-        priceLow: 134, priceHigh: 142, lotSize: 105, minInv: 14910,
-        issueSizeCr: 400.00, freshCr: 400.00, ofsCr: 0,
+        status: "Upcoming",
+        openDate: "22 Dec 2026",
+        closeDate: "24 Dec 2026",
+        allotmentDate: "28 Dec 2026",
+        listingDate: "30 Dec 2026",
+        priceLow: 134,
+        priceHigh: 142,
+        lotSize: 105,
+        issueSizeCr: 400.0,
+        freshPct: 100,
+        ofsPct: 0,
         gmp: 10,
-        sub: { total: 0, qib: 0, nii: 0, snii: 0, bnii: 0, retail: 0, dayNote: "Opens 22 Dec 2026" },
-        financials: { revFY26: "₹512.0 Cr", revGrowth: "+18.4% YoY", patFY26: "₹46.8 Cr", patMargin: "9.1%", ronw: "18.2%", pe: "24.1x" },
+        gmpUpdated: "19 Dec 2026, 7:15 PM IST",
+        sub: { qib: 0, nii: 0, sNii: 0, bNii: 0, retail: 0, total: 0 },
+        financials: { revGrowthPct: 18.4, patGrowthPct: 21.2, roePct: 18.2, debtToEquity: 0.34, peRatio: 24.1 },
         pros: [
-          "100% Fresh Issue (₹400 Cr) — entire capital supports capex expansion and balance sheet strength",
-          "Zero OFS shows high promoter conviction and clean equity alignment",
-          "Established specialty chemical intermediate portfolio with steady revenue growth"
+          "100% Fresh Issue (₹400 Cr) for capex expansion and balance sheet strength",
+          "Zero OFS shows strong promoter conviction and clean equity alignment",
+          "Steady revenue growth (+18.4% YoY) with reasonable 24.1x P/E"
         ],
         cons: [
-          "Specialty chemical margins exposed to raw material price volatility and Chinese competition",
-          "Strict environmental and pollution-control compliance costs",
-          "Institutional demand yet to be tested when bidding opens on 22 Dec"
-        ]
+          "Margins exposed to raw material price volatility and Chinese competition",
+          "Strict environmental and pollution-control compliance costs"
+        ],
+        summary: "Clean 100% fresh issue specialty chemicals IPO with reasonable valuation.",
+        source: "Verified Snapshot",
+        lastSynced: "19 Dec 2026, 7:15 PM IST"
       },
       {
         id: "krishna-buildspace",
+        symbol: "KRISHNABLD",
         name: "Krishna Buildspace Limited",
-        status: "Upcoming",
-        dates: "22 Dec – 24 Dec 2026",
-        allotment: "28 Dec 2026",
-        listing: "30 Dec 2026",
         sector: "EPC & Infrastructure Construction",
-        exchange: "NSE, BSE",
-        priceLow: 129, priceHigh: 136, lotSize: 110, minInv: 14960,
-        issueSizeCr: 134.64, freshCr: 122.40, ofsCr: 12.24,
+        status: "Upcoming",
+        openDate: "22 Dec 2026",
+        closeDate: "24 Dec 2026",
+        allotmentDate: "28 Dec 2026",
+        listingDate: "30 Dec 2026",
+        priceLow: 129,
+        priceHigh: 136,
+        lotSize: 110,
+        issueSizeCr: 134.64,
+        freshPct: 90.9,
+        ofsPct: 9.1,
         gmp: 0,
-        sub: { total: 0, qib: 0, nii: 0, snii: 0, bnii: 0, retail: 0, dayNote: "Opens 22 Dec 2026" },
-        financials: { revFY26: "₹255.8 Cr", revGrowth: "+39.6% YoY", patFY26: "₹25.1 Cr", patMargin: "9.8%", ronw: "30.7%", pe: "16.5x" },
+        gmpUpdated: "19 Dec 2026, 7:15 PM IST",
+        sub: { qib: 0, nii: 0, sNii: 0, bNii: 0, retail: 0, total: 0 },
+        financials: { revGrowthPct: 39.6, patGrowthPct: 66.0, roePct: 30.7, debtToEquity: 0.55, peRatio: 16.5 },
         pros: [
           "Strong ₹703.8 Cr order book (2.7x FY26 revenue) across 29 ongoing EPC projects",
-          "High 30.73% RoNW, 66% PAT growth in FY26, and reasonable 16.5x pre-IPO P/E valuation",
-          "90.9% fresh issue with minimal 9.1% OFS and high 71.2% post-IPO promoter holding"
+          "High ROE (30.7%), 66% PAT growth, and reasonable 16.5x P/E valuation",
+          "90.9% fresh issue with minimal OFS"
         ],
         cons: [
-          "Negative operating cash flow in FY26 (-₹1.6 Cr) and H1 FY27 (-₹8.57 Cr)",
           "Regulatory legal debarment notice by Gujarat R&B division (challenged in High Court)",
-          "High customer concentration with single client contributing 55.7% of H1 FY27 revenue"
-        ]
+          "Negative operating cash flow in FY26 and H1 FY27",
+          "High customer concentration with single client contributing 55.7% of revenue"
+        ],
+        summary: "Attractive valuation and order book, but legal debarment notice and cash flow warrant caution.",
+        source: "Verified Snapshot",
+        lastSynced: "19 Dec 2026, 7:15 PM IST"
       },
       {
         id: "sillverton-industries",
+        symbol: "SILLVERTON",
         name: "Sillverton Industries Limited",
-        status: "Closed",
-        dates: "16 Dec – 18 Dec 2026",
-        allotment: "22 Dec 2026",
-        listing: "23 Dec 2026",
         sector: "Specialty Paper & Packaging",
-        exchange: "NSE, BSE",
-        priceLow: 68, priceHigh: 72, lotSize: 208, minInv: 14976,
-        issueSizeCr: 425.00, freshCr: 255.80, ofsCr: 169.20,
+        status: "Closed",
+        openDate: "16 Dec 2026",
+        closeDate: "18 Dec 2026",
+        allotmentDate: "22 Dec 2026",
+        listingDate: "23 Dec 2026",
+        priceLow: 68,
+        priceHigh: 72,
+        lotSize: 208,
+        issueSizeCr: 425.0,
+        freshPct: 60.2,
+        ofsPct: 39.8,
         gmp: 2,
-        sub: { total: 7.48, qib: 3.23, nii: 16.18, snii: 13.45, bnii: 17.55, retail: 6.09, dayNote: "Closed 18 Dec (Final)" },
-        financials: { revFY26: "₹1,048.4 Cr", revGrowth: "+14.2% YoY", patFY26: "₹61.2 Cr", patMargin: "5.8%", ronw: "18.9%", pe: "19.9x" },
+        gmpUpdated: "19 Dec 2026, 7:15 PM IST",
+        sub: { qib: 3.23, nii: 16.18, sNii: 13.45, bNii: 17.55, retail: 6.09, total: 7.48 },
+        financials: { revGrowthPct: 14.2, patGrowthPct: 19.5, roePct: 18.9, debtToEquity: 0.48, peRatio: 19.9 },
         pros: [
-          "Superior 18.9% RoNW and 20.4% H1 FY27 EBITDA margin outperforming all listed paper peers",
-          "Strategic diversification into high-margin cupstock and flexible packaging paper (360,000 MTPA)",
-          "Captive green energy plants and UP Mega Unit SGST subsidies boost cost competitiveness",
-          "60.2% fresh issue for sustainability capex and debt reduction; solid 7.48x final subscription"
+          "High ROE (18.9%) and superior 20.4% EBITDA margin outperforming listed paper peers",
+          "60.2% fresh issue for green energy capex and debt reduction",
+          "Strong 7.48x final subscription across NII (16.18x) and Retail (6.09x)"
         ],
         cons: [
-          "Premium Price-to-Book (2.88x) compared to listed paper peers (0.5x–1.17x)",
-          "Moderate 39.8% Offer for Sale component and cyclical pulp/waste-paper input costs",
-          "Muted pre-listing grey market sentiment (+2.8% GMP)"
-        ]
+          "Premium Price-to-Book compared to listed paper peers",
+          "Cyclical pulp and waste-paper input cost risk",
+          "Muted pre-listing grey market premium (+2.8%)"
+        ],
+        summary: "Solidly subscribed packaging paper play with superior margins and muted GMP.",
+        source: "Verified Snapshot",
+        lastSynced: "19 Dec 2026, 7:15 PM IST"
       },
       {
         id: "svatantra-microfin",
+        symbol: "SVATANTRA",
         name: "Svatantra Microfin Limited",
-        status: "Closed",
-        dates: "16 Dec – 18 Dec 2026",
-        allotment: "21 Dec 2026",
-        listing: "23 Dec 2026",
         sector: "NBFC-MFI / Microfinance",
-        exchange: "NSE, BSE",
-        priceLow: 104, priceHigh: 110, lotSize: 136, minInv: 14960,
-        issueSizeCr: 2115.00, freshCr: 1365.00, ofsCr: 750.00,
+        status: "Closed",
+        openDate: "16 Dec 2026",
+        closeDate: "18 Dec 2026",
+        allotmentDate: "21 Dec 2026",
+        listingDate: "23 Dec 2026",
+        priceLow: 104,
+        priceHigh: 110,
+        lotSize: 136,
+        issueSizeCr: 2115.0,
+        freshPct: 64.5,
+        ofsPct: 35.5,
         gmp: 2,
-        sub: { total: 2.45, qib: 5.36, nii: 1.68, snii: 1.83, bnii: 1.61, retail: 1.13, dayNote: "Closed 18 Dec (Final)" },
-        financials: { revFY26: "₹4,120.9 Cr", revGrowth: "+20.0% YoY", patFY26: "₹649.4 Cr", patMargin: "15.8%", ronw: "15.6%", pe: "15.7x" },
+        gmpUpdated: "19 Dec 2026, 7:15 PM IST",
+        sub: { qib: 5.36, nii: 1.68, sNii: 1.83, bNii: 1.61, retail: 1.13, total: 2.45 },
+        financials: { revGrowthPct: 20.0, patGrowthPct: 24.5, roePct: 15.6, debtToEquity: 3.93, peRatio: 15.7 },
         pros: [
-          "2nd largest and fastest-growing NBFC-MFI backed by Ananya Birla & Aditya Birla Group",
-          "Strong QIB confidence (5.36x QIB, ₹631 Cr anchor book incl. SBI MF, ICICI Pru, IFC)",
-          "Geographically diversified network of 2,267+ branches across 20 states and 416 districts",
-          "64.5% fresh issue (₹1,365 Cr) augments Tier-1 capital base; reasonable 15.7x FY26 P/E"
+          "Market leader: 2nd largest NBFC-MFI backed by Aditya Birla Group",
+          "Strong QIB confidence (5.36x QIB) and reasonable 15.7x P/E valuation",
+          "64.5% fresh issue augments Tier-1 capital base across 2,267+ branches"
         ],
         cons: [
-          "Unsecured microfinance lending portfolio carries rural credit cycle and asset-quality risk",
-          "Negative operating cash flow (-₹5,393 Cr in FY26 due to rapid loan book expansion) and 3.93x debt-to-equity",
-          "Flat grey market premium (+1.8% GMP) and modest retail subscription (1.13x)"
-        ]
+          "Unsecured microfinance lending portfolio carries rural credit cycle risk",
+          "High debt-to-equity (3.93x typical for NBFC) and negative operating cash flow due to loan book growth",
+          "Flat grey market premium (+1.8%)"
+        ],
+        summary: "Institutionally backed NBFC-MFI leader at reasonable valuation, with flat pre-listing GMP.",
+        source: "Verified Snapshot",
+        lastSynced: "19 Dec 2026, 7:15 PM IST"
       }
     ];
 
     // =========================================================================
-    // 2. CORE FEATURE 1: TRANSPARENT WEIGHTED RULE-BASED OPINION ENGINE
+    // 2. CRASH-PROOF DATA NORMALIZER (HANDLES AUTO-ADDED NSE IPOS SAFELY)
+    // =========================================================================
+    function toSafeNum(val, fallback = 0) {
+      if (val === null || val === undefined || val === "") return fallback;
+      const cleaned = typeof val === "string" ? val.replace(/[^\d.-]/g, "") : val;
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function normalizeIPO(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const name = String(raw.name || raw.companyName || "").trim();
+      if (!name) return null;
+
+      const symbol = String(raw.symbol || name.replace(/[^A-Za-z0-9]/g, "").slice(0, 10)).toUpperCase();
+      const id = String(raw.id || symbol.toLowerCase() + "-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24));
+
+      // Status normalization
+      const rawStatus = String(raw.status || "Open").toLowerCase();
+      let status = "Open";
+      if (rawStatus.includes("upcom") || rawStatus.includes("forthcom") || rawStatus.includes("pre")) status = "Upcoming";
+      else if (rawStatus.includes("clos") || rawStatus.includes("list") || rawStatus.includes("past")) status = "Closed";
+
+      const priceLow = toSafeNum(raw.priceLow, 0);
+      const priceHigh = toSafeNum(raw.priceHigh, priceLow);
+      const lotSize = Math.max(1, Math.round(toSafeNum(raw.lotSize, 1)));
+      const issueSizeCr = toSafeNum(raw.issueSizeCr, toSafeNum(raw.freshCr, 0) + toSafeNum(raw.ofsCr, 0));
+
+      // Fresh / OFS percentages (supports either freshPct/ofsPct or legacy freshCr/ofsCr)
+      let freshPct = raw.freshPct !== undefined ? toSafeNum(raw.freshPct, 0) : null;
+      let ofsPct = raw.ofsPct !== undefined ? toSafeNum(raw.ofsPct, 0) : null;
+      if (freshPct === null && ofsPct === null) {
+        const fCr = toSafeNum(raw.freshCr, 0);
+        const oCr = toSafeNum(raw.ofsCr, 0);
+        const tot = fCr + oCr;
+        if (tot > 0) {
+          freshPct = Number(((fCr / tot) * 100).toFixed(1));
+          ofsPct = Number(((oCr / tot) * 100).toFixed(1));
+        } else {
+          freshPct = 0;
+          ofsPct = 0;
+        }
+      } else if (freshPct !== null && ofsPct === null) {
+        ofsPct = Number(Math.max(0, 100 - freshPct).toFixed(1));
+      } else if (ofsPct !== null && freshPct === null) {
+        freshPct = Number(Math.max(0, 100 - ofsPct).toFixed(1));
+      }
+
+      // Subscription object
+      const rawSub = raw.sub || raw.subscription || {};
+      const sub = {
+        qib: toSafeNum(rawSub.qib, 0),
+        nii: toSafeNum(rawSub.nii, 0),
+        sNii: toSafeNum(rawSub.sNii ?? rawSub.snii, 0),
+        bNii: toSafeNum(rawSub.bNii ?? rawSub.bnii, 0),
+        retail: toSafeNum(rawSub.retail, 0),
+        total: toSafeNum(rawSub.total ?? raw.totalSubscription, 0)
+      };
+
+      // Financials object
+      const rawFin = raw.financials || {};
+      const financials = {
+        revGrowthPct: rawFin.revGrowthPct !== undefined && rawFin.revGrowthPct !== null && rawFin.revGrowthPct !== "" ? toSafeNum(rawFin.revGrowthPct, null) : null,
+        patGrowthPct: rawFin.patGrowthPct !== undefined && rawFin.patGrowthPct !== null && rawFin.patGrowthPct !== "" ? toSafeNum(rawFin.patGrowthPct, null) : null,
+        roePct: rawFin.roePct !== undefined && rawFin.roePct !== null && rawFin.roePct !== "" ? toSafeNum(rawFin.roePct, null) : null,
+        debtToEquity: rawFin.debtToEquity !== undefined && rawFin.debtToEquity !== null && rawFin.debtToEquity !== "" ? toSafeNum(rawFin.debtToEquity, null) : null,
+        peRatio: rawFin.peRatio !== undefined && rawFin.peRatio !== null && rawFin.peRatio !== "" ? toSafeNum(rawFin.peRatio, null) : null
+      };
+
+      const pros = Array.isArray(raw.pros) ? raw.pros.map(s => String(s).trim()).filter(Boolean) : [];
+      const cons = Array.isArray(raw.cons) ? raw.cons.map(s => String(s).trim()).filter(Boolean) : [];
+
+      return {
+        id,
+        symbol,
+        name,
+        sector: String(raw.sector || "Mainboard Equity").trim(),
+        status,
+        openDate: String(raw.openDate || (raw.dates ? String(raw.dates).split("–")[0]?.trim() : "TBA")),
+        closeDate: String(raw.closeDate || (raw.dates ? String(raw.dates).split("–")[1]?.trim() : "TBA")),
+        allotmentDate: String(raw.allotmentDate || raw.allotment || "TBA"),
+        listingDate: String(raw.listingDate || raw.listing || "TBA"),
+        priceLow,
+        priceHigh,
+        lotSize,
+        issueSizeCr,
+        freshPct,
+        ofsPct,
+        gmp: toSafeNum(raw.gmp, 0),
+        gmpUpdated: String(raw.gmpUpdated || raw.lastSynced || ""),
+        sub,
+        financials,
+        pros,
+        cons,
+        summary: String(raw.summary || "").trim(),
+        source: String(raw.source || "NSE Official").trim(),
+        lastSynced: String(raw.lastSynced || "").trim()
+      };
+    }
+
+    function extractIpoArray(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (payload && typeof payload === "object" && Array.isArray(payload.ipos)) return payload.ipos;
+      return null;
+    }
+
+    // =========================================================================
+    // 3. RULE-BASED OPINION ENGINE (0–100 SCORE)
     // =========================================================================
     const PRO_RULES = [
-      { regex: /market leader|largest|iconic|niche moat|diversified/i, pts: 8, label: "Market Leadership / Moat" },
-      { regex: /growth|cagr|rising|expanding|pat jump|pat expansion|pat growth/i, pts: 8, label: "Strong Growth Momentum" },
-      { regex: /margin|ronw|ebitda|superior/i, pts: 7, label: "Healthy Margins / RoNW" },
-      { regex: /reasonable valuation|peer median|attractive p\/e|15\.7x|16\.5x|18\.6x/i, pts: 8, label: "Attractive Valuation" },
-      { regex: /debt repayment|capex|fresh issue|tier-1|order book|green energy|in-house/i, pts: 6, label: "Capex / Balance Sheet Strength" },
-      { regex: /anchor|qib confidence|backed by|qib category oversubscribed/i, pts: 5, label: "Institutional / Group Backing" }
+      { regex: /market leader|largest|iconic|niche moat|pan-india/i, pts: 8, label: "Market Leadership / Moat" },
+      { regex: /revenue growth|pat growth|cagr|expanding|strong growth/i, pts: 8, label: "Strong Growth Momentum" },
+      { regex: /high roe|roe|ronw|ebitda margin|pat margin|superior/i, pts: 7, label: "High ROE / Margins" },
+      { regex: /reasonable valuation|peer median|attractive p\/e|15\.7x|16\.5x|18\.6x|24\.1x/i, pts: 8, label: "Attractive Valuation" },
+      { regex: /low debt|debt-free|debt repayment|capex|fresh issue|order book|tier-1/i, pts: 6, label: "Capex / Balance Sheet Strength" },
+      { regex: /qib|anchor|backed by|institutional/i, pts: 5, label: "Institutional Backing" }
     ];
 
     const CON_RULES = [
-      { regex: /sfio|\bed\b|cbi|debarment|legal dispute|inquiry|inquiries|probe/i, pts: -26, label: "Critical Regulatory / Legal Flag", critical: true },
-      { regex: /declining revenue|declining profit|declining pat|negative cagr|-2% yoy|-30\.6%/i, pts: -16, label: "Earnings / Revenue Contraction" },
-      { regex: /negative operating cash flow/i, pts: -12, label: "Negative Operating Cash Flow" },
-      { regex: /stretched valuation|expensive|premium price-to-book|high p\/e/i, pts: -12, label: "Stretched Valuation" },
-      { regex: /concentration|single-product|single client|top 7 states|leased land/i, pts: -9, label: "Concentration / Structural Risk" },
-      { regex: /thin pat margin|thin margin|unsecured|debt-to-equity|volatility|cyclical/i, pts: -7, label: "Margin / Cyclicality Risk" }
+      { regex: /sfio|\bed\b|cbi|debarment|legal dispute|legal|regulatory|inquiry|probe/i, pts: -26, label: "Legal / Regulatory Risk", critical: true },
+      { regex: /declining pat|declining revenue|declining profit|negative cagr/i, pts: -16, label: "Earnings Contraction" },
+      { regex: /negative operating cash flow/i, pts: -12, label: "Negative Cash Flow" },
+      { regex: /stretched valuation|expensive|premium price-to-book|92x|71\.7x|69\.8x/i, pts: -12, label: "Stretched Valuation" },
+      { regex: /concentration|single-product|single client|leased land/i, pts: -9, label: "Concentration Risk" },
+      { regex: /high debt|thin pat margin|unsecured|volatility|cyclical/i, pts: -7, label: "Leverage / Cyclicality Risk" }
     ];
 
-    function clamp(val, min, max) {
-      return Math.max(min, Math.min(max, val));
-    }
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
-    function evaluateIPO(ipo, weights = { fund: 40, demand: 40, gmp: 20 }) {
-      // --- PILLAR A: Pros/Cons + Issue Structure (0-100) ---
+    function evaluateIPO(ipo, activeWeights = { fund: 40, demand: 40, gmp: 20 }) {
+      const pendingProsCons = ipo.pros.length === 0 && ipo.cons.length === 0;
       let fundScore = 50;
-      const triggeredGreenFlags = [];
-      const triggeredRedFlags = [];
+      const triggeredGreen = [];
+      const triggeredRed = [];
       let hasCriticalRedFlag = false;
 
-      const totalIssue = (Number(ipo.freshCr) || 0) + (Number(ipo.ofsCr) || 0);
-      const freshPct = totalIssue > 0 ? ((Number(ipo.freshCr) || 0) / totalIssue) * 100 : 0;
-      const ofsPct = totalIssue > 0 ? ((Number(ipo.ofsCr) || 0) / totalIssue) * 100 : 0;
-
-      if (totalIssue > 0) {
-        if (freshPct >= 80) {
+      // Structural Fresh/OFS scoring (only if issue structure is known)
+      if (ipo.freshPct + ipo.ofsPct > 0) {
+        if (ipo.freshPct >= 80) {
           fundScore += 16;
-          triggeredGreenFlags.push({ label: "High Fresh Capital", pts: 16, text: `${freshPct.toFixed(0)}% Fresh Issue funds company growth`, structural: true });
-        } else if (freshPct >= 55) {
+          triggeredGreen.push({ label: "High Fresh Capital", pts: 16, text: `${ipo.freshPct.toFixed(0)}% Fresh Issue for company growth` });
+        } else if (ipo.freshPct >= 55) {
           fundScore += 8;
-          triggeredGreenFlags.push({ label: "Balanced Fresh Issue", pts: 8, text: `${freshPct.toFixed(0)}% Fresh Issue vs ${ofsPct.toFixed(0)}% OFS`, structural: true });
-        } else if (ofsPct === 100) {
+          triggeredGreen.push({ label: "Balanced Fresh Issue", pts: 8, text: `${ipo.freshPct.toFixed(0)}% Fresh Issue vs ${ipo.ofsPct.toFixed(0)}% OFS` });
+        } else if (ipo.ofsPct === 100) {
           fundScore -= 22;
-          triggeredRedFlags.push({ label: "100% OFS — Zero Growth Capital", pts: -22, text: `100% Offer for Sale (₹${ipo.ofsCr} Cr) goes to selling shareholders`, structural: true });
-        } else if (ofsPct >= 60) {
-          fundScore -= 12;
-          triggeredRedFlags.push({ label: "High OFS Exit", pts: -12, text: `${ofsPct.toFixed(1)}% Offer for Sale component`, structural: true });
+          triggeredRed.push({ label: "100% OFS Exit", pts: -22, text: "100% Offer for Sale — zero fresh capital enters company" });
+        } else if (ipo.ofsPct > 70) {
+          fundScore -= 16;
+          triggeredRed.push({ label: ">70% OFS Exit", pts: -16, text: `${ipo.ofsPct.toFixed(1)}% Offer for Sale component` });
+        } else if (ipo.ofsPct >= 60) {
+          fundScore -= 10;
+          triggeredRed.push({ label: "High OFS Exit", pts: -10, text: `${ipo.ofsPct.toFixed(1)}% Offer for Sale component` });
         }
       }
 
-      // Scan Pros
-      const proEvaluations = (ipo.pros || []).map(text => {
-        let bestRule = null;
+      const proEvaluations = ipo.pros.map(text => {
+        let best = null;
         for (const r of PRO_RULES) {
-          if (r.regex.test(text)) {
-            if (!bestRule || r.pts > bestRule.pts) bestRule = r;
-          }
+          if (r.regex.test(text) && (!best || r.pts > best.pts)) best = r;
         }
-        if (bestRule) {
-          fundScore += bestRule.pts;
-          triggeredGreenFlags.push({ label: bestRule.label, pts: bestRule.pts, text });
-          return { text, label: bestRule.label, pts: bestRule.pts };
+        if (best) {
+          fundScore += best.pts;
+          triggeredGreen.push({ label: best.label, pts: best.pts, text });
+          return { text, label: best.label, pts: best.pts };
         }
+        fundScore += 2;
         return { text, label: "Qualitative Strength", pts: 2 };
       });
-      // Add small +2 for unmatched pros so user-added pros always reflect slightly
-      proEvaluations.forEach(p => { if (p.label === "Qualitative Strength") fundScore += 2; });
 
-      // Scan Cons
-      const conEvaluations = (ipo.cons || []).map(text => {
-        let bestRule = null;
+      const conEvaluations = ipo.cons.map(text => {
+        let best = null;
         for (const r of CON_RULES) {
-          if (r.regex.test(text)) {
-            if (!bestRule || r.pts < bestRule.pts) bestRule = r;
-          }
+          if (r.regex.test(text) && (!best || r.pts < best.pts)) best = r;
         }
-        if (bestRule) {
-          fundScore += bestRule.pts;
-          if (bestRule.critical) hasCriticalRedFlag = true;
-          triggeredRedFlags.push({ label: bestRule.label, pts: bestRule.pts, text, critical: !!bestRule.critical });
-          return { text, label: bestRule.label, pts: bestRule.pts, critical: !!bestRule.critical };
+        if (best) {
+          fundScore += best.pts;
+          if (best.critical) hasCriticalRedFlag = true;
+          triggeredRed.push({ label: best.label, pts: best.pts, text, critical: !!best.critical });
+          return { text, label: best.label, pts: best.pts, critical: !!best.critical };
         }
         fundScore -= 3;
         return { text, label: "Qualitative Risk", pts: -3, critical: false };
       });
 
-      fundScore = clamp(Math.round(fundScore), 0, 100);
+      fundScore = pendingProsCons ? 50 : clamp(Math.round(fundScore), 0, 100);
 
-      // --- PILLAR B: Institutional & Market Demand (0-100) ---
-      const qib = Number(ipo.sub?.qib) || 0;
-      const nii = Number(ipo.sub?.nii) || 0;
-      const retail = Number(ipo.sub?.retail) || 0;
-
+      // Pillar 2: Institutional & Market Demand
       const scoreTier = (val, t1, t2, t3, t4) => {
         if (val >= t4) return 100;
         if (val >= t3) return 80;
@@ -910,13 +1001,18 @@ if __name__ == "__main__":
         if (val > 0) return 15;
         return 0;
       };
-      const qibSubScore = scoreTier(qib, 0.5, 2, 5, 10);
-      const niiSubScore = scoreTier(nii, 1, 3, 6, 12);
-      const retSubScore = scoreTier(retail, 0.5, 1.5, 3, 6);
-      const demandScore = Math.round(qibSubScore * 0.55 + niiSubScore * 0.25 + retSubScore * 0.20);
+      const qibScore = scoreTier(ipo.sub.qib, 0.5, 2, 5, 10);
+      const niiScore = scoreTier(ipo.sub.nii, 1, 3, 6, 12);
+      const retScore = scoreTier(ipo.sub.retail, 0.5, 1.5, 3, 6);
+      const totScore = scoreTier(ipo.sub.total, 0.5, 2, 5, 10);
+      // If only total sub is available (e.g., freshly auto-added from NSE), use total score cleanly
+      const hasCategorySplit = ipo.sub.qib > 0 || ipo.sub.nii > 0 || ipo.sub.retail > 0;
+      const demandScore = hasCategorySplit
+        ? Math.round(qibScore * 0.50 + niiScore * 0.25 + retScore * 0.15 + totScore * 0.10)
+        : totScore;
 
-      // --- PILLAR C: Grey Market Sentiment / Unofficial GMP (0-100) ---
-      const gmpPct = ipo.priceHigh > 0 ? ((Number(ipo.gmp) || 0) / Number(ipo.priceHigh)) * 100 : 0;
+      // Pillar 3: Unofficial GMP Sentiment
+      const gmpPct = ipo.priceHigh > 0 ? (ipo.gmp / ipo.priceHigh) * 100 : 0;
       let gmpScore = 0;
       if (gmpPct >= 45) gmpScore = 100;
       else if (gmpPct >= 25) gmpScore = 85;
@@ -924,13 +1020,12 @@ if __name__ == "__main__":
       else if (gmpPct >= 7) gmpScore = 50;
       else if (gmpPct >= 2) gmpScore = 30;
       else if (gmpPct > 0) gmpScore = 15;
-      else gmpScore = 0;
 
-      // --- SMART PRE-OPEN WEIGHT NORMALIZATION ---
+      // Pre-Open Mode: redistribute demand weight for Upcoming IPOs
       const isPreOpen = ipo.status === "Upcoming";
-      let effFundW = weights.fund;
-      let effDemW = isPreOpen ? 0 : weights.demand;
-      let effGmpW = weights.gmp;
+      let effFundW = activeWeights.fund;
+      let effDemW = isPreOpen ? 0 : activeWeights.demand;
+      let effGmpW = activeWeights.gmp;
 
       const sumW = effFundW + effDemW + effGmpW;
       if (sumW > 0) {
@@ -948,84 +1043,63 @@ if __name__ == "__main__":
       const gmpContrib = (gmpScore * effGmpW) / 100;
       const finalScore = clamp(Math.round(fundContrib + demContrib + gmpContrib), 0, 100);
 
-      // --- SIGNAL, OUTLOOKS & RISK METER ---
-      let signal = "High Caution / Red Flags";
-      let signalColor = "rose";
-      if (finalScore >= 75) { signal = "Strong Positive Signal"; signalColor = "emerald"; }
-      else if (finalScore >= 58) { signal = "Constructive / Selective"; signalColor = "teal"; }
-      else if (finalScore >= 42) { signal = "Neutral / Mixed Signals"; signalColor = "amber"; }
+      // Verdict Tags & Risk Meter
+      let verdict = "High Risk / Caution";
+      let verdictColor = "rose";
+      if (pendingProsCons && isPreOpen) { verdict = "New NSE Filing • Pending RHP"; verdictColor = "indigo"; }
+      else if (finalScore >= 75) { verdict = "Strong Fundamentals & Demand"; verdictColor = "emerald"; }
+      else if (finalScore >= 58) { verdict = "Constructive / Selective"; verdictColor = "indigo"; }
+      else if (finalScore >= 42) { verdict = "Listing Watch / Mixed"; verdictColor = "amber"; }
+
+      let riskLevel = "Medium Risk";
+      let riskColor = "amber";
+      if (hasCriticalRedFlag || finalScore < 35) { riskLevel = "High Risk"; riskColor = "rose"; }
+      else if (!pendingProsCons && (fundScore < 48 || ipo.ofsPct > 70)) { riskLevel = "High Risk"; riskColor = "rose"; }
+      else if (!pendingProsCons && fundScore >= 70 && !hasCriticalRedFlag) { riskLevel = "Low Risk"; riskColor = "emerald"; }
 
       let listingOutlook = "Weak";
       if (gmpPct >= 20 || (gmpPct >= 12 && demandScore >= 60)) listingOutlook = "Strong";
       else if (gmpPct >= 7 || demandScore >= 65) listingOutlook = "Moderate";
       else if (gmpPct >= 1.5 || demandScore >= 35) listingOutlook = "Muted";
 
-      let longTermOutlook = "Cautious";
-      if (fundScore >= 68 && !hasCriticalRedFlag) longTermOutlook = "Positive";
-      else if (fundScore >= 48 && !hasCriticalRedFlag) longTermOutlook = "Neutral";
-
-      let riskLevel = "Medium Risk";
-      let riskColor = "amber";
-      if (hasCriticalRedFlag || (ofsPct === 100 && demandScore < 35) || finalScore < 35) {
-        riskLevel = hasCriticalRedFlag ? "Severe Risk" : "High Risk";
-        riskColor = "rose";
-      } else if (fundScore < 48 || ofsPct >= 60) {
-        riskLevel = "High Risk";
-        riskColor = "rose";
-      } else if (fundScore >= 70 && !hasCriticalRedFlag) {
-        riskLevel = "Low Risk";
-        riskColor = "emerald";
+      let longTermOutlook = pendingProsCons ? "Pending RHP" : "Cautious";
+      if (!pendingProsCons) {
+        if (fundScore >= 68 && !hasCriticalRedFlag) longTermOutlook = "Positive";
+        else if (fundScore >= 48 && !hasCriticalRedFlag) longTermOutlook = "Neutral";
       }
 
-      // --- AUTO-GENERATED ONE-LINE QUANT VERDICT ---
-      const topGreen = triggeredGreenFlags.sort((a, b) => b.pts - a.pts)[0];
-      const topRed = triggeredRedFlags.sort((a, b) => a.pts - b.pts)[0];
-      let quantVerdict = "";
-      if (hasCriticalRedFlag) {
-        quantVerdict = `Critical regulatory/legal red flag (${topRed?.label}) heavily penalizes score despite ${topGreen ? topGreen.label.toLowerCase() : "business scale"}.`;
-      } else if (isPreOpen) {
-        quantVerdict = `Pre-open score led by ${topGreen ? topGreen.label.toLowerCase() : "issue structure"} & ${gmpPct > 0 ? `+${gmpPct.toFixed(1)}% GMP` : "flat GMP"}; awaiting Day-1 bidding.`;
-      } else if (finalScore >= 75) {
-        quantVerdict = `High conviction setup driven by ${topGreen ? topGreen.label.toLowerCase() : "strong fundamentals"} and ${gmpPct >= 15 ? `+${gmpPct.toFixed(1)}% GMP momentum` : `${ipo.sub.total}x subscription`}.`;
-      } else if (ofsPct === 100) {
-        quantVerdict = `Strong brand & +${gmpPct.toFixed(1)}% GMP offset by 100% OFS structure (zero fresh growth capital).`;
-      } else if (qib >= 5 && gmpPct < 5) {
-        quantVerdict = `Strong QIB institutional demand (${qib}x) contrasts with muted +${gmpPct.toFixed(1)}% GMP and ${topRed ? topRed.label.toLowerCase() : "valuation risks"}.`;
-      } else {
-        quantVerdict = `${topGreen ? topGreen.label : "Moderate fundamentals"} balanced against ${topRed ? topRed.label.toLowerCase() : "muted demand"} (${ipo.sub.total}x total sub).`;
+      // One-line Quant Summary
+      const topGreen = triggeredGreen.sort((a, b) => b.pts - a.pts)[0];
+      const topRed = triggeredRed.sort((a, b) => a.pts - b.pts)[0];
+      let quantVerdict = ipo.summary || "";
+      if (!quantVerdict) {
+        if (pendingProsCons) {
+          quantVerdict = `Auto-added from NSE (${ipo.sub.total.toFixed(2)}x sub). Add RHP Pros/Cons in Sandbox or Edit Hub for full fundamental scoring.`;
+        } else if (hasCriticalRedFlag) {
+          quantVerdict = `Critical red flag (${topRed?.label}) heavily penalizes score despite ${topGreen ? topGreen.label.toLowerCase() : "business scale"}.`;
+        } else {
+          quantVerdict = `${topGreen ? topGreen.label : "Balanced setup"} paired with ${topRed ? topRed.label.toLowerCase() : "moderate risk profile"}.`;
+        }
       }
 
       return {
-        finalScore,
-        fundScore,
-        demandScore,
-        gmpScore,
-        gmpPct,
-        freshPct,
-        ofsPct,
-        isPreOpen,
+        finalScore, fundScore, demandScore, gmpScore, gmpPct,
+        pendingProsCons, isPreOpen, hasCriticalRedFlag,
         effWeights: { fund: Math.round(effFundW), demand: Math.round(effDemW), gmp: Math.round(effGmpW) },
         contribs: { fund: fundContrib.toFixed(1), demand: demContrib.toFixed(1), gmp: gmpContrib.toFixed(1) },
-        signal,
-        signalColor,
-        listingOutlook,
-        longTermOutlook,
-        riskLevel,
-        riskColor,
-        hasCriticalRedFlag,
-        quantVerdict,
-        proEvaluations,
-        conEvaluations,
-        triggeredGreenFlags,
-        triggeredRedFlags
+        verdict, verdictColor, riskLevel, riskColor, listingOutlook, longTermOutlook,
+        quantVerdict, proEvaluations, conEvaluations
       };
     }
 
     // =========================================================================
-    // 3. STATE MANAGEMENT & LOCAL STORAGE
+    // 4. STATE, STORAGE & ZERO-CLICK AUTO-SYNC ENGINE
     // =========================================================================
-    const STORAGE_KEY = "mainboard_ipo_pulse_rule_engine_v2";
+    const STORAGE_KEY = "mainboard_ipo_pulse_data_v3";
+    const CONFIG_KEY = "mainboard_ipo_pulse_config_v3";
+
     let ipoList = [];
+    let appConfig = { feedUrl: "./ipos.json", autoSyncOnLoad: true };
     let activePreset = "balanced";
     let weights = { fund: 40, demand: 40, gmp: 20 };
     let currentFilter = "All";
@@ -1035,51 +1109,125 @@ if __name__ == "__main__":
     let activeDetailId = null;
     let activeDrawerTab = 1;
 
-    function loadData() {
+    function loadConfig() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            ipoList = parsed;
-            return;
-          }
+        const saved = JSON.parse(localStorage.getItem(CONFIG_KEY) || "null");
+        if (saved && typeof saved === "object") {
+          appConfig.feedUrl = saved.feedUrl || "./ipos.json";
+          appConfig.autoSyncOnLoad = saved.autoSyncOnLoad !== false;
         }
       } catch (e) {}
-      ipoList = JSON.parse(JSON.stringify(DEFAULT_IPO_DATA));
     }
 
-    function saveData() {
+    function saveConfig() {
+      try { localStorage.setItem(CONFIG_KEY, JSON.stringify(appConfig)); } catch (e) {}
+    }
+
+    function loadCachedData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        const arr = extractIpoArray(saved);
+        if (arr && arr.length > 0) {
+          ipoList = arr.map(normalizeIPO).filter(Boolean);
+          if (ipoList.length > 0) return;
+        }
+      } catch (e) {}
+      ipoList = DEFAULT_IPO_DATA.map(normalizeIPO).filter(Boolean);
+    }
+
+    function saveCachedData() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ipoList)); } catch (e) {}
     }
 
+    function setSyncStatusPill(isLive, timestampText = "") {
+      const pill = document.getElementById("syncStatusPill");
+      const mob = document.getElementById("mobileSyncStatus");
+      if (isLive) {
+        const label = timestampText ? `Live Synced • ${timestampText}` : "Live Synced";
+        pill.className = "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#00b386] border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60 max-w-[260px] truncate";
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#00b386] animate-pulse shrink-0"></span><span class="truncate">${label}</span>`;
+        mob.className = "sm:hidden flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-semibold bg-emerald-50 text-[#00b386] border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60";
+        mob.innerHTML = `<span class="truncate">● ${label}</span><button onclick="manualQuickRefresh()" class="underline font-bold ml-2 shrink-0">Refresh</button>`;
+      } else {
+        pill.className = "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60 max-w-[230px] truncate";
+        pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span><span class="truncate">Cached / Snapshot</span>`;
+        mob.className = "sm:hidden flex items-center justify-between px-3 py-2 rounded-xl text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60";
+        mob.innerHTML = `<span>● Cached / Snapshot</span><button onclick="manualQuickRefresh()" class="underline font-bold">Refresh</button>`;
+      }
+    }
+
+    async function fetchLiveFeed({ silent = false, customUrl = null } = {}) {
+      const targetUrl = (customUrl || appConfig.feedUrl || "./ipos.json").trim();
+      const icon = document.getElementById("quickRefreshIcon");
+      if (icon) icon.classList.add("spin-anim");
+
+      try {
+        const sep = targetUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${targetUrl}${sep}t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        const rawArr = extractIpoArray(payload);
+        if (!rawArr || rawArr.length === 0) throw new Error("JSON must contain a non-empty IPO list");
+
+        const normalized = rawArr.map(normalizeIPO).filter(Boolean);
+        if (normalized.length === 0) throw new Error("No valid IPO records found");
+
+        ipoList = normalized;
+        saveCachedData();
+        refreshAll();
+
+        const ts = (payload && !Array.isArray(payload) && payload.updated_at)
+          || normalized.find(i => i.lastSynced)?.lastSynced
+          || new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+        setSyncStatusPill(true, ts);
+        if (!silent) showToast(`Live synced ${normalized.length} Mainboard IPOs!`, "success");
+        return true;
+      } catch (err) {
+        setSyncStatusPill(false);
+        if (!silent) showToast(`Sync failed: ${err.message}`, "error");
+        return false;
+      } finally {
+        if (icon) setTimeout(() => icon.classList.remove("spin-anim"), 350);
+      }
+    }
+
+    function manualQuickRefresh() {
+      fetchLiveFeed({ silent: false });
+    }
+
     // =========================================================================
-    // 4. UI HELPERS & BADGES
+    // 5. UI HELPERS & FORMATTERS
     // =========================================================================
     function formatINR(num) {
-      if (num === null || num === undefined || isNaN(num)) return "—";
+      if (num === null || num === undefined || !Number.isFinite(num)) return "—";
       const sign = num < 0 ? "-" : "";
       return sign + "₹" + Math.abs(Math.round(num)).toLocaleString("en-IN");
     }
 
     function formatCr(num) {
-      if (!num || isNaN(num)) return "—";
+      if (!num || !Number.isFinite(num)) return "TBA";
       return "₹" + Number(num).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " Cr";
     }
 
-    function getSignalClasses(color) {
+    function formatDates(ipo) {
+      if (ipo.openDate && ipo.closeDate && ipo.openDate !== "TBA") return `${ipo.openDate} – ${ipo.closeDate}`;
+      return ipo.openDate || "TBA";
+    }
+
+    function getBadgeClasses(color) {
       const map = {
         emerald: "bg-emerald-50 text-[#00b386] border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60",
-        teal: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/60",
+        indigo: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60",
         amber: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/60",
         rose: "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/60"
       };
       return map[color] || map.amber;
     }
 
-    function getScoreStrokeColor(score) {
+    function getScoreStroke(score) {
       if (score >= 75) return "#00b386";
-      if (score >= 58) return "#0ea5e9";
+      if (score >= 58) return "#4f46e5";
       if (score >= 42) return "#f59e0b";
       return "#ef4444";
     }
@@ -1089,7 +1237,7 @@ if __name__ == "__main__":
         return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#00b386] border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60"><span class="w-1.5 h-1.5 rounded-full bg-[#00b386] animate-pulse"></span>Open</span>`;
       }
       if (status === "Upcoming") {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/60">Upcoming</span>`;
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60">Upcoming</span>`;
       }
       return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700">Closed</span>`;
     }
@@ -1109,7 +1257,7 @@ if __name__ == "__main__":
     }
 
     // =========================================================================
-    // 5. STRATEGY WEIGHTS CONTROLLER
+    // 6. STRATEGY WEIGHTS CONTROLLER
     // =========================================================================
     function applyPreset(preset) {
       activePreset = preset;
@@ -1149,22 +1297,17 @@ if __name__ == "__main__":
       document.getElementById("wGmpText").textContent = weights.gmp + "%";
       document.getElementById("activeWeightLabel").textContent = `Active Weights: Fundamentals ${weights.fund}% • Demand ${weights.demand}% • GMP ${weights.gmp}%`;
 
-      const presets = {
-        balanced: document.getElementById("presetBalanced"),
-        longterm: document.getElementById("presetLongTerm"),
-        listing: document.getElementById("presetListing")
-      };
-      Object.entries(presets).forEach(([key, btn]) => {
-        if (key === activePreset) {
-          btn.className = "px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#00b386] bg-[#00b386] text-white shadow-xs transition cursor-pointer";
-        } else {
-          btn.className = "px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#00b386] transition cursor-pointer";
-        }
+      const map = { balanced: "presetBalanced", longterm: "presetLongTerm", listing: "presetListing" };
+      Object.entries(map).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        btn.className = k === activePreset
+          ? "px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#00b386] bg-[#00b386] text-white shadow-xs transition cursor-pointer"
+          : "px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#00b386] transition cursor-pointer";
       });
     }
 
     // =========================================================================
-    // 6. RENDERING: KPIs, FILTER TABS, CARDS & SCREENER TABLE
+    // 7. RENDERING: KPIs, FILTERS, CARDS & SCREENER TABLE
     // =========================================================================
     function renderKPIs() {
       const evaluated = ipoList.map(ipo => ({ ipo, ev: evaluateIPO(ipo, weights) }));
@@ -1178,7 +1321,7 @@ if __name__ == "__main__":
           <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Open / Upcoming</div>
           <div class="mt-1.5 flex items-baseline gap-2">
             <span class="font-extrabold text-2xl text-[#00b386]">${openCount}</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400">Open • <strong class="text-blue-600 dark:text-blue-400">${upcomingCount}</strong> Upcoming</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Open • <strong class="text-indigo-600 dark:text-indigo-400">${upcomingCount}</strong> Upcoming</span>
           </div>
         </div>
 
@@ -1193,13 +1336,13 @@ if __name__ == "__main__":
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
           <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Highest Unofficial GMP</div>
           <div class="mt-1.5 flex items-baseline gap-2">
-            <span class="font-extrabold text-2xl text-emerald-600 dark:text-emerald-400">+${topGmp ? topGmp.ev.gmpPct.toFixed(1) : "0.0"}%</span>
+            <span class="font-extrabold text-2xl text-[#00b386]">+${topGmp ? topGmp.ev.gmpPct.toFixed(1) : "0.0"}%</span>
             <span class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${topGmp ? topGmp.ipo.name.replace(" Limited", "") : "—"}</span>
           </div>
         </div>
 
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
-          <div class="text-xs font-medium text-slate-500 dark:text-slate-400">High-Caution / Red Flagged</div>
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400">High-Risk Flagged</div>
           <div class="mt-1.5 flex items-baseline gap-2">
             <span class="font-extrabold text-2xl text-rose-500">${evaluated.filter(x => x.ev.riskColor === "rose").length}</span>
             <span class="text-[11px] text-slate-500 dark:text-slate-400">of ${ipoList.length} Mainboard IPOs</span>
@@ -1215,8 +1358,7 @@ if __name__ == "__main__":
         Upcoming: ipoList.filter(i => i.status === "Upcoming").length,
         Closed: ipoList.filter(i => i.status === "Closed").length
       };
-      const tabs = ["All", "Open", "Upcoming", "Closed"];
-      document.getElementById("filterTabs").innerHTML = tabs.map(t => {
+      document.getElementById("filterTabs").innerHTML = ["All", "Open", "Upcoming", "Closed"].map(t => {
         const active = currentFilter === t;
         const cls = active
           ? "bg-slate-900 text-white dark:bg-[#00b386] dark:text-white shadow-xs"
@@ -1236,7 +1378,7 @@ if __name__ == "__main__":
         if (currentFilter !== "All" && ipo.status !== currentFilter) return false;
         if (currentSearch.trim()) {
           const q = currentSearch.toLowerCase();
-          return ipo.name.toLowerCase().includes(q) || ipo.sector.toLowerCase().includes(q);
+          return ipo.name.toLowerCase().includes(q) || ipo.symbol.toLowerCase().includes(q) || ipo.sector.toLowerCase().includes(q);
         }
         return true;
       });
@@ -1245,8 +1387,8 @@ if __name__ == "__main__":
       filtered.sort((a, b) => {
         if (currentSort === "score_desc") return b.ev.finalScore - a.ev.finalScore;
         if (currentSort === "gmp_desc") return b.ev.gmpPct - a.ev.gmpPct;
-        if (currentSort === "sub_desc") return (b.ipo.sub?.total || 0) - (a.ipo.sub?.total || 0);
-        if (currentSort === "size_desc") return (b.ipo.issueSizeCr || 0) - (a.ipo.issueSizeCr || 0);
+        if (currentSort === "sub_desc") return b.ipo.sub.total - a.ipo.sub.total;
+        if (currentSort === "size_desc") return b.ipo.issueSizeCr - a.ipo.issueSizeCr;
         const sDiff = (statusOrder[a.ipo.status] || 9) - (statusOrder[b.ipo.status] || 9);
         return sDiff !== 0 ? sDiff : b.ev.finalScore - a.ev.finalScore;
       });
@@ -1269,81 +1411,73 @@ if __name__ == "__main__":
         return;
       }
 
-      if (currentView === "grid") {
-        container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">${items.map(({ ipo, ev }) => renderCard(ipo, ev)).join("")}</div>`;
-      } else {
-        container.innerHTML = renderScreenerTable(items);
-      }
+      container.innerHTML = currentView === "grid"
+        ? `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">${items.map(({ ipo, ev }) => renderCard(ipo, ev)).join("")}</div>`
+        : renderScreenerTable(items);
     }
 
     function renderCard(ipo, ev) {
-      const strokeColor = getScoreStrokeColor(ev.finalScore);
       const r = 18;
       const circ = 2 * Math.PI * r;
       const offset = circ - (ev.finalScore / 100) * circ;
+      const priceText = ipo.priceHigh > 0 ? `₹${ipo.priceLow}–₹${ipo.priceHigh}` : "TBA";
 
       return `
         <article onclick="openDetailModal('${ipo.id}')" class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#00b386] rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-3.5">
-          <!-- Header + Circular Rule Score -->
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${getStatusBadge(ipo.status)}
-                <span class="text-[11px] text-slate-500 dark:text-slate-400">${ipo.dates}</span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">${formatDates(ipo)}</span>
               </div>
               <h3 class="mt-2 font-bold text-base text-slate-900 dark:text-white group-hover:text-[#00b386] transition truncate">${ipo.name}</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${ipo.sector}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${ipo.sector} • <span class="font-mono text-[10px]">${ipo.symbol}</span></p>
             </div>
 
-            <!-- Mini SVG Score Ring -->
             <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
               <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
                 <circle cx="22" cy="22" r="${r}" fill="none" stroke="currentColor" stroke-width="4" class="text-slate-100 dark:text-slate-800" />
-                <circle cx="22" cy="22" r="${r}" fill="none" stroke="${strokeColor}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" class="gauge-circle" />
+                <circle cx="22" cy="22" r="${r}" fill="none" stroke="${getScoreStroke(ev.finalScore)}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" class="gauge-circle" />
               </svg>
               <span class="absolute font-extrabold text-xs text-slate-900 dark:text-white">${ev.finalScore}</span>
             </div>
           </div>
 
-          <!-- Opinion Signal + Risk Pill -->
           <div class="flex items-center flex-wrap gap-1.5">
-            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getSignalClasses(ev.signalColor)}">${ev.signal}</span>
-            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getSignalClasses(ev.riskColor)}">${ev.riskLevel}</span>
-            ${ev.isPreOpen ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Pre-Open Mode</span>` : ""}
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getBadgeClasses(ev.verdictColor)}">${ev.verdict}</span>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getBadgeClasses(ev.riskColor)}">${ev.riskLevel}</span>
+            ${ev.pendingProsCons ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/60">Auto-Added from NSE • Add Pros/Cons</span>` : ""}
           </div>
 
-          <!-- One-Line Auto Quant Verdict -->
           <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-2 bg-slate-50 dark:bg-slate-800/50 rounded-xl p-2.5 border border-slate-100 dark:border-slate-800">
             ${ev.quantVerdict}
           </p>
 
-          <!-- Key Numbers -->
           <div class="grid grid-cols-3 gap-2 text-xs pt-1">
             <div>
               <div class="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Price Band</div>
-              <div class="font-bold text-slate-900 dark:text-white mt-0.5">₹${ipo.priceLow}–₹${ipo.priceHigh}</div>
+              <div class="font-bold text-slate-900 dark:text-white mt-0.5">${priceText}</div>
             </div>
             <div>
               <div class="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Unofficial GMP</div>
-              <div class="font-bold mt-0.5 ${ev.gmpPct >= 15 ? 'text-[#00b386]' : ev.gmpPct > 0 ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'}">
+              <div class="font-bold mt-0.5 ${ev.gmpPct >= 15 ? 'text-[#00b386]' : ev.gmpPct > 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}">
                 ₹${ipo.gmp} (${ev.gmpPct >= 0 ? '+' : ''}${ev.gmpPct.toFixed(1)}%)
               </div>
             </div>
             <div>
               <div class="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-semibold">Subscription</div>
-              <div class="font-bold text-slate-900 dark:text-white mt-0.5">${ipo.sub.total > 0 ? ipo.sub.total.toFixed(2) + 'x' : 'Not Open'}</div>
+              <div class="font-bold text-slate-900 dark:text-white mt-0.5">${ipo.sub.total > 0 ? ipo.sub.total.toFixed(2) + 'x' : (ipo.status === 'Upcoming' ? 'Not Open' : '0.00x')}</div>
             </div>
           </div>
 
-          <!-- Footer: Pros/Cons count + CTA -->
           <div class="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs">
             <div class="flex items-center gap-2.5">
-              <span class="text-[#00b386] font-semibold">▲ ${ipo.pros.length} Pros</span>
-              <span class="text-rose-500 font-semibold">▼ ${ipo.cons.length} Cons</span>
+              ${ev.pendingProsCons
+                ? `<span class="text-indigo-600 dark:text-indigo-400 font-semibold">Pending RHP Pros/Cons</span>`
+                : `<span class="text-[#00b386] font-semibold">▲ ${ipo.pros.length} Pros</span><span class="text-rose-500 font-semibold">▼ ${ipo.cons.length} Cons</span>`
+              }
             </div>
-            <span class="font-semibold text-slate-700 dark:text-slate-200 group-hover:text-[#00b386] inline-flex items-center gap-1">
-              Rule Breakdown →
-            </span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200 group-hover:text-[#00b386]">Inspect →</span>
           </div>
         </article>
       `;
@@ -1357,12 +1491,12 @@ if __name__ == "__main__":
               <thead>
                 <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                   <th class="py-3 px-4">Company / Sector</th>
-                  <th class="py-3 px-3">Rule Score</th>
-                  <th class="py-3 px-3">Opinion &amp; Risk</th>
+                  <th class="py-3 px-3">Score</th>
+                  <th class="py-3 px-3">Verdict &amp; Risk</th>
                   <th class="py-3 px-3">Price / Size</th>
                   <th class="py-3 px-3">Unofficial GMP</th>
                   <th class="py-3 px-3">Sub (T / QIB)</th>
-                  <th class="py-3 px-3">Outlooks (List / LT)</th>
+                  <th class="py-3 px-3">Outlooks</th>
                   <th class="py-3 px-4 text-right">Action</th>
                 </tr>
               </thead>
@@ -1374,32 +1508,32 @@ if __name__ == "__main__":
                         <span class="font-bold text-slate-900 dark:text-white">${ipo.name}</span>
                         ${getStatusBadge(ipo.status)}
                       </div>
-                      <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${ipo.sector} • ${ipo.dates}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${ipo.sector} • ${formatDates(ipo)}</div>
                     </td>
                     <td class="py-3 px-3 whitespace-nowrap">
-                      <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl font-extrabold text-sm border ${getSignalClasses(ev.signalColor)}">${ev.finalScore}</span>
+                      <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl font-extrabold text-sm border ${getBadgeClasses(ev.verdictColor)}">${ev.finalScore}</span>
                     </td>
                     <td class="py-3 px-3 whitespace-nowrap space-y-1">
-                      <div><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getSignalClasses(ev.signalColor)}">${ev.signal}</span></div>
-                      <div><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getSignalClasses(ev.riskColor)}">${ev.riskLevel}</span></div>
+                      <div><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getBadgeClasses(ev.verdictColor)}">${ev.verdict}</span></div>
+                      <div><span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${getBadgeClasses(ev.riskColor)}">${ev.riskLevel}</span></div>
                     </td>
                     <td class="py-3 px-3 whitespace-nowrap">
-                      <div class="font-bold text-slate-900 dark:text-white">₹${ipo.priceLow}–₹${ipo.priceHigh}</div>
+                      <div class="font-bold text-slate-900 dark:text-white">${ipo.priceHigh > 0 ? `₹${ipo.priceLow}–₹${ipo.priceHigh}` : "TBA"}</div>
                       <div class="text-[11px] text-slate-500 dark:text-slate-400">${formatCr(ipo.issueSizeCr)}</div>
                     </td>
                     <td class="py-3 px-3 whitespace-nowrap">
-                      <div class="font-bold ${ev.gmpPct >= 15 ? 'text-[#00b386]' : ev.gmpPct > 0 ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'}">
+                      <div class="font-bold ${ev.gmpPct >= 15 ? 'text-[#00b386]' : ev.gmpPct > 0 ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}">
                         ₹${ipo.gmp} (+${ev.gmpPct.toFixed(1)}%)
                       </div>
-                      <div class="text-[10px] text-slate-400">Est: ₹${(ipo.priceHigh + ipo.gmp).toFixed(0)}</div>
+                      <div class="text-[10px] text-slate-400">Est: ${ipo.priceHigh > 0 ? '₹' + Math.round(ipo.priceHigh + ipo.gmp) : 'TBA'}</div>
                     </td>
                     <td class="py-3 px-3 whitespace-nowrap">
-                      <div class="font-bold text-slate-900 dark:text-white">${ipo.sub.total > 0 ? ipo.sub.total.toFixed(2) + 'x' : 'Not Open'}</div>
+                      <div class="font-bold text-slate-900 dark:text-white">${ipo.sub.total > 0 ? ipo.sub.total.toFixed(2) + 'x' : (ipo.status === 'Upcoming' ? 'Not Open' : '0.00x')}</div>
                       <div class="text-[10px] text-slate-500 dark:text-slate-400">QIB: ${ipo.sub.qib.toFixed(2)}x</div>
                     </td>
                     <td class="py-3 px-3 whitespace-nowrap text-[11px]">
-                      <div>List: <strong class="text-slate-800 dark:text-slate-200">${ev.listingOutlook}</strong></div>
-                      <div>Long-Term: <strong class="text-slate-800 dark:text-slate-200">${ev.longTermOutlook}</strong></div>
+                      <div>List: <strong>${ev.listingOutlook}</strong></div>
+                      <div>LT: <strong>${ev.longTermOutlook}</strong></div>
                     </td>
                     <td class="py-3 px-4 text-right whitespace-nowrap font-semibold text-[#00b386]">Inspect →</td>
                   </tr>
@@ -1412,7 +1546,7 @@ if __name__ == "__main__":
     }
 
     // =========================================================================
-    // 7. CORE FEATURE 3: 3-TAB DETAIL DRAWER + LIVE PROS/CONS SANDBOX
+    // 8. 3-TAB INTERACTIVE DETAIL DRAWER
     // =========================================================================
     function openDetailModal(id, tab = 1) {
       activeDetailId = id;
@@ -1437,18 +1571,19 @@ if __name__ == "__main__":
       const ipo = ipoList.find(i => i.id === activeDetailId);
       if (!ipo) return;
       const ev = evaluateIPO(ipo, weights);
+      const minInv = ipo.priceHigh * ipo.lotSize;
 
-      // Update Drawer Header
       document.getElementById("detailHeader").innerHTML = `
         <div class="min-w-0 space-y-1">
           <div class="flex items-center gap-2 flex-wrap">
             ${getStatusBadge(ipo.status)}
-            <span class="text-xs text-slate-500 dark:text-slate-400">${ipo.sector} • ${ipo.exchange || "NSE, BSE"}</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">${ipo.sector} • <span class="font-mono">${ipo.symbol}</span></span>
+            ${ev.pendingProsCons ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300">Auto-Added from NSE</span>` : ""}
           </div>
           <h2 class="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white truncate">${ipo.name}</h2>
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
-            <span>Band: <strong>₹${ipo.priceLow}–₹${ipo.priceHigh}</strong></span>
-            <span>Lot: <strong>${ipo.lotSize} (${formatINR(ipo.minInv)})</strong></span>
+            <span>Band: <strong>${ipo.priceHigh > 0 ? `₹${ipo.priceLow}–₹${ipo.priceHigh}` : "TBA"}</strong></span>
+            <span>Lot: <strong>${ipo.lotSize} (${minInv > 0 ? formatINR(minInv) : "TBA"})</strong></span>
             <span>GMP: <strong class="text-[#00b386]">₹${ipo.gmp} (+${ev.gmpPct.toFixed(1)}%)</strong></span>
           </div>
         </div>
@@ -1459,7 +1594,6 @@ if __name__ == "__main__":
         </button>
       `;
 
-      // Update Tab Styles
       [1, 2, 3].forEach(n => {
         const btn = document.getElementById(`drawerTabBtn${n}`);
         btn.className = n === activeDrawerTab
@@ -1480,16 +1614,14 @@ if __name__ == "__main__":
       const r = 34;
       const circ = 2 * Math.PI * r;
       const offset = circ - (ev.finalScore / 100) * circ;
-      const stroke = getScoreStrokeColor(ev.finalScore);
 
       return `
-        <!-- Score Gauge & Quant Verdict Card -->
         <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 space-y-4">
           <div class="flex flex-col sm:flex-row items-center gap-4">
             <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
               <svg class="w-24 h-24 -rotate-90" viewBox="0 0 80 80">
                 <circle cx="40" cy="40" r="${r}" fill="none" stroke="currentColor" stroke-width="7" class="text-slate-200 dark:text-slate-700" />
-                <circle cx="40" cy="40" r="${r}" fill="none" stroke="${stroke}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" class="gauge-circle" />
+                <circle cx="40" cy="40" r="${r}" fill="none" stroke="${getScoreStroke(ev.finalScore)}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" class="gauge-circle" />
               </svg>
               <div class="absolute text-center">
                 <div class="font-extrabold text-2xl leading-none text-slate-900 dark:text-white">${ev.finalScore}</div>
@@ -1499,9 +1631,9 @@ if __name__ == "__main__":
 
             <div class="flex-1 space-y-2 text-center sm:text-left">
               <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
-                <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${getSignalClasses(ev.signalColor)}">${ev.signal}</span>
-                <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${getSignalClasses(ev.riskColor)}">${ev.riskLevel}</span>
-                ${ev.isPreOpen ? `<span class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">Pre-Open Scoring (Sub Pending)</span>` : ""}
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${getBadgeClasses(ev.verdictColor)}">${ev.verdict}</span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${getBadgeClasses(ev.riskColor)}">${ev.riskLevel}</span>
+                ${ev.isPreOpen ? `<span class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">Pre-Open Mode</span>` : ""}
               </div>
               <p class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 leading-relaxed">${ev.quantVerdict}</p>
               <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs pt-0.5">
@@ -1511,12 +1643,12 @@ if __name__ == "__main__":
             </div>
           </div>
 
-          <!-- 3 Pillar Breakdown Bars -->
+          <!-- 3 Pillar Breakdown -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-200 dark:border-slate-700/80 text-xs">
             <div class="space-y-1">
               <div class="flex justify-between">
                 <span class="font-medium text-slate-600 dark:text-slate-300">Fundamentals (${ev.effWeights.fund}%)</span>
-                <span class="font-bold text-slate-900 dark:text-white">${ev.fundScore}/100 <span class="text-[10px] text-[#00b386]">(+${ev.contribs.fund})</span></span>
+                <span class="font-bold text-slate-900 dark:text-white">${ev.pendingProsCons ? 'Pending' : ev.fundScore + '/100'}</span>
               </div>
               <div class="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                 <div class="h-full bg-[#00b386] rounded-full" style="width:${ev.fundScore}%"></div>
@@ -1526,75 +1658,76 @@ if __name__ == "__main__":
             <div class="space-y-1 ${ev.isPreOpen ? 'opacity-50' : ''}">
               <div class="flex justify-between">
                 <span class="font-medium text-slate-600 dark:text-slate-300">Demand (${ev.effWeights.demand}%)</span>
-                <span class="font-bold text-slate-900 dark:text-white">${ev.isPreOpen ? 'Pending' : ev.demandScore + '/100'} ${!ev.isPreOpen ? `<span class="text-[10px] text-blue-600 dark:text-blue-400">(+${ev.contribs.demand})</span>` : ''}</span>
+                <span class="font-bold text-slate-900 dark:text-white">${ev.isPreOpen ? 'Pre-Open' : ev.demandScore + '/100'}</span>
               </div>
               <div class="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                <div class="h-full bg-blue-500 rounded-full" style="width:${ev.isPreOpen ? 0 : ev.demandScore}%"></div>
+                <div class="h-full bg-indigo-500 rounded-full" style="width:${ev.isPreOpen ? 0 : ev.demandScore}%"></div>
               </div>
             </div>
 
             <div class="space-y-1">
               <div class="flex justify-between">
                 <span class="font-medium text-slate-600 dark:text-slate-300">GMP (${ev.effWeights.gmp}%)</span>
-                <span class="font-bold text-slate-900 dark:text-white">${ev.gmpScore}/100 <span class="text-[10px] text-amber-600 dark:text-amber-400">(+${ev.contribs.gmp})</span></span>
+                <span class="font-bold text-slate-900 dark:text-white">${ev.gmpScore}/100</span>
               </div>
               <div class="h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                 <div class="h-full bg-amber-500 rounded-full" style="width:${ev.gmpScore}%"></div>
               </div>
+              <div class="text-[9px] text-slate-400">Unofficial / Unregulated Indicator</div>
             </div>
           </div>
         </div>
 
-        <!-- Groww-Style Two-Column Strengths vs Risks with Exact Rule Points -->
+        <!-- Groww-Style Strengths & Risks -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <!-- Strengths -->
           <div class="rounded-2xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5 space-y-2.5">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#00b386] flex items-center justify-between">
-              <span>Strengths (Green Flags)</span>
+              <span>Strengths (Pros)</span>
               <span>${ev.proEvaluations.length}</span>
             </h3>
-            <ul class="space-y-2">
-              ${ev.proEvaluations.map((p, idx) => `
-                <li class="bg-white dark:bg-slate-900 rounded-xl p-2.5 border border-emerald-100 dark:border-emerald-900/40 text-xs space-y-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-[#00b386]">${p.label} (+${p.pts} pts)</span>
-                    <button onclick="removeSandboxItem('pro', ${idx})" title="Remove to test score impact" class="text-slate-400 hover:text-rose-500 text-xs font-bold px-1 cursor-pointer">×</button>
-                  </div>
-                  <p class="text-slate-700 dark:text-slate-300 leading-snug">${p.text}</p>
-                </li>
-              `).join("")}
-            </ul>
+            ${ev.proEvaluations.length === 0
+              ? `<p class="text-xs text-slate-500 italic">No strengths added yet. Use the What-If Sandbox below to add RHP Pros.</p>`
+              : `<ul class="space-y-2">${ev.proEvaluations.map((p, idx) => `
+                  <li class="bg-white dark:bg-slate-900 rounded-xl p-2.5 border border-emerald-100 dark:border-emerald-900/40 text-xs space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-[#00b386]">${p.label} (+${p.pts} pts)</span>
+                      <button onclick="removeSandboxItem('pro', ${idx})" class="text-slate-400 hover:text-rose-500 font-bold px-1 cursor-pointer">×</button>
+                    </div>
+                    <p class="text-slate-700 dark:text-slate-300 leading-snug">${p.text}</p>
+                  </li>
+                `).join("")}</ul>`
+            }
           </div>
 
-          <!-- Risks -->
           <div class="rounded-2xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20 p-3.5 space-y-2.5">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center justify-between">
-              <span>Risks (Red Flags)</span>
+              <span>Risks (Cons)</span>
               <span>${ev.conEvaluations.length}</span>
             </h3>
-            <ul class="space-y-2">
-              ${ev.conEvaluations.map((c, idx) => `
-                <li class="bg-white dark:bg-slate-900 rounded-xl p-2.5 border ${c.critical ? 'border-rose-400 dark:border-rose-600' : 'border-rose-100 dark:border-rose-900/40'} text-xs space-y-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${c.critical ? 'bg-rose-600 text-white' : 'bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400'}">${c.label} (${c.pts} pts)</span>
-                    <button onclick="removeSandboxItem('con', ${idx})" title="Remove to test score impact" class="text-slate-400 hover:text-rose-500 text-xs font-bold px-1 cursor-pointer">×</button>
-                  </div>
-                  <p class="text-slate-700 dark:text-slate-300 leading-snug">${c.text}</p>
-                </li>
-              `).join("")}
-            </ul>
+            ${ev.conEvaluations.length === 0
+              ? `<p class="text-xs text-slate-500 italic">No risks added yet. Add RHP Cons below to see live risk scoring.</p>`
+              : `<ul class="space-y-2">${ev.conEvaluations.map((c, idx) => `
+                  <li class="bg-white dark:bg-slate-900 rounded-xl p-2.5 border ${c.critical ? 'border-rose-400' : 'border-rose-100 dark:border-rose-900/40'} text-xs space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${c.critical ? 'bg-rose-600 text-white' : 'bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400'}">${c.label} (${c.pts} pts)</span>
+                      <button onclick="removeSandboxItem('con', ${idx})" class="text-slate-400 hover:text-rose-500 font-bold px-1 cursor-pointer">×</button>
+                    </div>
+                    <p class="text-slate-700 dark:text-slate-300 leading-snug">${c.text}</p>
+                  </li>
+                `).join("")}</ul>`
+            }
           </div>
         </div>
 
-        <!-- LIVE "TEST WHAT-IF PRO/CON" SANDBOX -->
+        <!-- Live What-If Sandbox -->
         <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/40 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h4 class="text-xs font-bold text-slate-900 dark:text-white">Live "What-If" Pro / Con Sandbox</h4>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Try typing <em>"SFIO inquiry"</em> or <em>"Debt-free market leader"</em> to watch the Rule Engine re-score live!</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Add or remove Pros/Cons to test live score &amp; verdict impact immediately.</p>
             </div>
             <button onclick="resetSingleIpoDefaults('${ipo.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#00b386] cursor-pointer whitespace-nowrap">
-              Reset to RHP Defaults
+              Reset Defaults
             </button>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
@@ -1602,7 +1735,7 @@ if __name__ == "__main__":
               <option value="pro">+ Add Strength (Pro)</option>
               <option value="con">- Add Risk (Con)</option>
             </select>
-            <input id="sandboxText" type="text" placeholder="Enter custom RHP strength or risk..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" onkeydown="if(event.key==='Enter'){event.preventDefault();addSandboxItem();}" />
+            <input id="sandboxText" type="text" placeholder="e.g., Market leader with low debt..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900" onkeydown="if(event.key==='Enter'){event.preventDefault();addSandboxItem();}" />
             <button onclick="addSandboxItem()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-[#00b386] text-white text-xs font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap">
               Test Impact
             </button>
@@ -1613,26 +1746,23 @@ if __name__ == "__main__":
 
     function addSandboxItem() {
       const ipo = ipoList.find(i => i.id === activeDetailId);
-      const textEl = document.getElementById("sandboxText");
-      const type = document.getElementById("sandboxType").value;
-      const text = textEl.value.trim();
+      const text = document.getElementById("sandboxText")?.value.trim();
+      const type = document.getElementById("sandboxType")?.value;
       if (!ipo || !text) return;
-
       if (type === "pro") ipo.pros.push(text);
       else ipo.cons.push(text);
-
-      saveData();
+      saveCachedData();
       refreshAll();
       renderDetailDrawer();
-      showToast(`Added custom ${type === "pro" ? "Strength" : "Risk"} — Rule Score updated!`, "success");
+      showToast("Score & verdict updated!", "success");
     }
 
-    function removeSandboxItem(type, index) {
+    function removeSandboxItem(type, idx) {
       const ipo = ipoList.find(i => i.id === activeDetailId);
       if (!ipo) return;
-      if (type === "pro") ipo.pros.splice(index, 1);
-      else ipo.cons.splice(index, 1);
-      saveData();
+      if (type === "pro") ipo.pros.splice(idx, 1);
+      else ipo.cons.splice(idx, 1);
+      saveCachedData();
       refreshAll();
       renderDetailDrawer();
     }
@@ -1643,21 +1773,21 @@ if __name__ == "__main__":
       if (def && idx !== -1) {
         ipoList[idx].pros = [...def.pros];
         ipoList[idx].cons = [...def.cons];
-        saveData();
+        saveCachedData();
         refreshAll();
         renderDetailDrawer();
-        showToast("Restored official RHP Pros & Cons", "info");
+        showToast("Restored default Pros & Cons", "info");
       }
     }
 
     function renderDrawerTab2(ipo, ev) {
-      const retailProb = ipo.sub.retail > 0 ? Math.min(100, (100 / ipo.sub.retail)).toFixed(1) : "100.0";
+      const retailProb = ipo.sub.retail > 0 ? Math.min(100, 100 / ipo.sub.retail).toFixed(1) : "100.0";
       const maxSub = Math.max(10, ipo.sub.total, ipo.sub.qib, ipo.sub.nii, ipo.sub.retail);
       const subBar = (label, val, color) => `
         <div class="space-y-1">
           <div class="flex justify-between text-xs">
             <span class="font-medium text-slate-600 dark:text-slate-300">${label}</span>
-            <span class="font-bold text-slate-900 dark:text-white">${Number(val || 0).toFixed(2)}x</span>
+            <span class="font-bold text-slate-900 dark:text-white">${val.toFixed(2)}x</span>
           </div>
           <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div class="h-full ${color} rounded-full" style="width:${val > 0 ? Math.max(3, Math.min(100, (val / maxSub) * 100)) : 0}%"></div>
@@ -1665,149 +1795,140 @@ if __name__ == "__main__":
         </div>
       `;
 
+      const fmtMetric = (val, suffix = "") => (val !== null && val !== undefined && Number.isFinite(val)) ? `${val}${suffix}` : "TBA";
+
       return `
-        <!-- Key Dates Timeline -->
         <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs">
           <div>
             <div class="text-[10px] text-slate-500 uppercase font-semibold">Bidding Dates</div>
-            <div class="font-bold text-slate-900 dark:text-white mt-0.5">${ipo.dates}</div>
+            <div class="font-bold text-slate-900 dark:text-white mt-0.5">${formatDates(ipo)}</div>
           </div>
           <div class="border-x border-slate-200 dark:border-slate-700">
             <div class="text-[10px] text-slate-500 uppercase font-semibold">Allotment</div>
-            <div class="font-bold text-slate-900 dark:text-white mt-0.5">${ipo.allotment || "TBA"}</div>
+            <div class="font-bold text-slate-900 dark:text-white mt-0.5">${ipo.allotmentDate}</div>
           </div>
           <div>
             <div class="text-[10px] text-slate-500 uppercase font-semibold">Listing</div>
-            <div class="font-bold text-slate-900 dark:text-white mt-0.5">${ipo.listing || "TBA"}</div>
+            <div class="font-bold text-slate-900 dark:text-white mt-0.5">${ipo.listingDate}</div>
           </div>
         </div>
 
-        <!-- Fresh vs OFS Stacked Bar -->
         <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
           <div class="flex justify-between text-xs">
             <span class="font-bold text-slate-900 dark:text-white">Issue Structure (${formatCr(ipo.issueSizeCr)})</span>
-            <span class="text-slate-500">Fresh ${ev.freshPct.toFixed(1)}% / OFS ${ev.ofsPct.toFixed(1)}%</span>
+            <span class="text-slate-500">Fresh ${ipo.freshPct.toFixed(1)}% / OFS ${ipo.ofsPct.toFixed(1)}%</span>
           </div>
           <div class="h-3 w-full rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-800">
-            <div class="bg-[#00b386] h-full" style="width:${ev.freshPct}%"></div>
-            <div class="bg-amber-500 h-full" style="width:${ev.ofsPct}%"></div>
-          </div>
-          <div class="flex justify-between text-[11px] font-medium">
-            <span class="text-[#00b386]">● Fresh Issue: ${formatCr(ipo.freshCr)}</span>
-            <span class="text-amber-600 dark:text-amber-400">● OFS: ${formatCr(ipo.ofsCr)}</span>
+            <div class="bg-[#00b386] h-full" style="width:${ipo.freshPct}%"></div>
+            <div class="bg-amber-500 h-full" style="width:${ipo.ofsPct}%"></div>
           </div>
         </div>
 
-        <!-- Subscription Bars + Retail Allotment Probability -->
         <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h3 class="font-bold text-sm text-slate-900 dark:text-white">Live Subscription Status</h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">${ipo.sub.dayNote || "Latest"}</p>
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white">Subscription Breakdown</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Source: ${ipo.source}${ipo.lastSynced ? ' • ' + ipo.lastSynced : ''}</p>
             </div>
             <span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-[#00b386] border border-emerald-200 dark:border-emerald-800/60">
-              Est. Retail Allotment Chance: ${ipo.status === "Upcoming" ? "Pending" : retailProb + "%"}
+              Est. Retail Allotment: ${ipo.status === "Upcoming" ? "Pending" : retailProb + "%"}
             </span>
           </div>
           <div class="space-y-2.5">
             ${subBar("QIB (Qualified Institutional)", ipo.sub.qib, "bg-indigo-500")}
-            ${subBar(`NII (HNI) — sNII: ${ipo.sub.snii || 0}x | bNII: ${ipo.sub.bnii || 0}x`, ipo.sub.nii, "bg-amber-500")}
+            ${subBar(`NII (HNI) — sNII: ${ipo.sub.sNii.toFixed(2)}x | bNII: ${ipo.sub.bNii.toFixed(2)}x`, ipo.sub.nii, "bg-amber-500")}
             ${subBar("Retail Individual (RII)", ipo.sub.retail, "bg-[#00b386]")}
             <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
-              ${subBar("Overall Total Subscription", ipo.sub.total, "bg-slate-900 dark:bg-blue-500")}
+              ${subBar("Overall Total Subscription", ipo.sub.total, "bg-slate-900 dark:bg-indigo-400")}
             </div>
           </div>
         </div>
 
-        <!-- 6-Card Financial & Valuation Snapshot -->
         <div class="space-y-2.5">
-          <h3 class="font-bold text-sm text-slate-900 dark:text-white">FY26 Financial &amp; Valuation Snapshot</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">FY26 Key Financials</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
-              <div class="text-[10px] text-slate-500 uppercase font-semibold">FY26 Revenue</div>
-              <div class="font-bold text-sm text-slate-900 dark:text-white mt-0.5">${ipo.financials?.revFY26 || "—"}</div>
+              <div class="text-[10px] text-slate-500 uppercase font-semibold">Rev Growth</div>
+              <div class="font-bold text-sm text-[#00b386] mt-0.5">${fmtMetric(ipo.financials.revGrowthPct, "%")}</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
-              <div class="text-[10px] text-slate-500 uppercase font-semibold">Revenue Growth</div>
-              <div class="font-bold text-sm text-[#00b386] mt-0.5">${ipo.financials?.revGrowth || "—"}</div>
+              <div class="text-[10px] text-slate-500 uppercase font-semibold">PAT Growth</div>
+              <div class="font-bold text-sm text-slate-900 dark:text-white mt-0.5">${fmtMetric(ipo.financials.patGrowthPct, "%")}</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
-              <div class="text-[10px] text-slate-500 uppercase font-semibold">FY26 PAT</div>
-              <div class="font-bold text-sm text-slate-900 dark:text-white mt-0.5">${ipo.financials?.patFY26 || "—"}</div>
+              <div class="text-[10px] text-slate-500 uppercase font-semibold">ROE</div>
+              <div class="font-bold text-sm text-slate-900 dark:text-white mt-0.5">${fmtMetric(ipo.financials.roePct, "%")}</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
-              <div class="text-[10px] text-slate-500 uppercase font-semibold">PAT Margin</div>
-              <div class="font-bold text-sm text-slate-900 dark:text-white mt-0.5">${ipo.financials?.patMargin || "—"}</div>
+              <div class="text-[10px] text-slate-500 uppercase font-semibold">Debt / Eq</div>
+              <div class="font-bold text-sm text-slate-900 dark:text-white mt-0.5">${fmtMetric(ipo.financials.debtToEquity, "x")}</div>
             </div>
             <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
-              <div class="text-[10px] text-slate-500 uppercase font-semibold">RoNW</div>
-              <div class="font-bold text-sm text-slate-900 dark:text-white mt-0.5">${ipo.financials?.ronw || "—"}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
-              <div class="text-[10px] text-slate-500 uppercase font-semibold">Pre-IPO P/E</div>
-              <div class="font-bold text-sm text-slate-900 dark:text-white mt-0.5">${ipo.financials?.pe || "—"}</div>
+              <div class="text-[10px] text-slate-500 uppercase font-semibold">P/E Ratio</div>
+              <div class="font-bold text-sm text-slate-900 dark:text-white mt-0.5">${fmtMetric(ipo.financials.peRatio, "x")}</div>
             </div>
           </div>
         </div>
       `;
     }
 
-    function renderDrawerTab3(ipo, ev) {
-      const minInv = ipo.priceHigh * ipo.lotSize;
-      const retailMaxLots = Math.max(1, Math.floor(200000 / minInv));
-      const sHniMinLots = Math.ceil(200001 / minInv);
-      const bHniMinLots = Math.ceil(1000001 / minInv);
-      const estListPrice = Math.round(ipo.priceHigh + (ipo.gmp || 0));
-      const minPrice = Math.max(1, Math.round(ipo.priceHigh * 0.7));
-      const maxPrice = Math.max(Math.round(ipo.priceHigh * 1.8), estListPrice + 100);
+    function renderDrawerTab3(ipo) {
+      const price = ipo.priceHigh > 0 ? ipo.priceHigh : 100;
+      const minInv = price * ipo.lotSize;
+      const sHniLots = Math.max(1, Math.ceil(200001 / minInv));
+      const bHniLots = Math.max(1, Math.ceil(1000001 / minInv));
+      const maxGmp = Math.max(Math.round(price * 1.2), Math.round(ipo.gmp * 2), 150);
 
       return `
         <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 sm:p-5 space-y-5">
           <div>
             <h3 class="font-bold text-sm text-slate-900 dark:text-white">Category Presets</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Upper Price: ₹${ipo.priceHigh} • 1 Lot = ${ipo.lotSize} shares (${formatINR(minInv)})</p>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-              <button onclick="setCalcLots(1)" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#00b386] cursor-pointer">Retail Min (1)</button>
-              <button onclick="setCalcLots(${retailMaxLots})" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#00b386] cursor-pointer">Retail Max (${retailMaxLots})</button>
-              <button onclick="setCalcLots(${sHniMinLots})" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#00b386] cursor-pointer">sHNI Min (${sHniMinLots})</button>
-              <button onclick="setCalcLots(${bHniMinLots})" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#00b386] cursor-pointer">bHNI Min (${bHniMinLots})</button>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Upper Price: ₹${price} • 1 Lot = ${ipo.lotSize} shares (${formatINR(minInv)})</p>
+            <div class="grid grid-cols-3 gap-2 mt-3">
+              <button onclick="setCalcLots(1)" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#00b386] cursor-pointer">Retail (1 Lot)</button>
+              <button onclick="setCalcLots(${sHniLots})" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#00b386] cursor-pointer">sHNI (${sHniLots} Lots)</button>
+              <button onclick="setCalcLots(${bHniLots})" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-[#00b386] cursor-pointer">bHNI (${bHniLots} Lots)</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs">
-                <span class="font-medium text-slate-600 dark:text-slate-300">Number of Lots</span>
+                <span class="font-medium text-slate-600 dark:text-slate-300">Lots Stepper</span>
                 <span id="calcLotsLabel" class="font-bold text-[#00b386]">1 Lot</span>
               </div>
-              <input id="calcLotsInput" type="number" min="1" max="500" value="1" oninput="updateLotCalculator()" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold" />
+              <div class="flex items-center gap-2">
+                <button onclick="stepCalcLots(-1)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold cursor-pointer">−</button>
+                <input id="calcLotsInput" type="number" min="1" max="500" value="1" oninput="updateLotCalculator()" class="w-full text-center px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold" />
+                <button onclick="stepCalcLots(1)" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-bold cursor-pointer">+</button>
+              </div>
             </div>
 
             <div class="space-y-1.5">
               <div class="flex justify-between text-xs">
-                <span class="font-medium text-slate-600 dark:text-slate-300">What-If Listing Price (₹)</span>
-                <span id="calcPriceLabel" class="font-bold text-slate-900 dark:text-white">₹${estListPrice}</span>
+                <span class="font-medium text-slate-600 dark:text-slate-300">What-If GMP (₹)</span>
+                <span id="calcGmpLabel" class="font-bold text-slate-900 dark:text-white">₹${ipo.gmp}</span>
               </div>
-              <input id="calcPriceSlider" type="range" min="${minPrice}" max="${maxPrice}" value="${estListPrice}" oninput="updateLotCalculator()" class="w-full cursor-pointer" />
+              <input id="calcGmpSlider" type="range" min="${-Math.round(price * 0.3)}" max="${maxGmp}" value="${Math.round(ipo.gmp)}" oninput="updateLotCalculator()" class="w-full cursor-pointer" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3 pt-1">
             <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200 dark:border-slate-800">
-              <div class="text-[10px] text-slate-500 uppercase font-semibold">Total Investment</div>
+              <div class="text-[10px] text-slate-500 uppercase font-semibold">Investment Amount</div>
               <div id="calcInvOut" class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white mt-0.5">—</div>
             </div>
             <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200 dark:border-slate-800">
-              <div class="text-[10px] text-slate-500 uppercase font-semibold">Est. Listing Value</div>
+              <div class="text-[10px] text-slate-500 uppercase font-semibold">Est. Listing Price</div>
               <div id="calcListOut" class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white mt-0.5">—</div>
             </div>
             <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200 dark:border-slate-800">
-              <div class="text-[10px] text-slate-500 uppercase font-semibold">Net Profit / Loss</div>
+              <div class="text-[10px] text-slate-500 uppercase font-semibold">Est. Profit / Loss</div>
               <div id="calcProfitOut" class="font-extrabold text-base sm:text-lg mt-0.5">—</div>
             </div>
             <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-slate-200 dark:border-slate-800">
-              <div class="text-[10px] text-slate-500 uppercase font-semibold">Breakeven Price</div>
-              <div class="font-extrabold text-base sm:text-lg text-slate-700 dark:text-slate-200 mt-0.5">₹${ipo.priceHigh}</div>
+              <div class="text-[10px] text-slate-500 uppercase font-semibold">Est. Listing Gain %</div>
+              <div id="calcPctOut" class="font-extrabold text-base sm:text-lg mt-0.5">—</div>
             </div>
           </div>
         </div>
@@ -1816,35 +1937,49 @@ if __name__ == "__main__":
 
     function setCalcLots(n) {
       const el = document.getElementById("calcLotsInput");
-      if (el) { el.value = n; updateLotCalculator(); }
+      if (el) { el.value = Math.max(1, n); updateLotCalculator(); }
+    }
+
+    function stepCalcLots(delta) {
+      const el = document.getElementById("calcLotsInput");
+      if (el) { el.value = Math.max(1, (Number(el.value) || 1) + delta); updateLotCalculator(); }
     }
 
     function updateLotCalculator() {
       const ipo = ipoList.find(i => i.id === activeDetailId);
       if (!ipo) return;
+      const price = ipo.priceHigh > 0 ? ipo.priceHigh : 100;
       const lots = Math.max(1, Number(document.getElementById("calcLotsInput")?.value) || 1);
-      const listPrice = Number(document.getElementById("calcPriceSlider")?.value) || ipo.priceHigh;
+      const gmp = Number(document.getElementById("calcGmpSlider")?.value) || 0;
       const shares = lots * ipo.lotSize;
-      const inv = shares * ipo.priceHigh;
-      const listVal = shares * listPrice;
-      const profit = listVal - inv;
-      const pct = inv > 0 ? (profit / inv) * 100 : 0;
+      const inv = shares * price;
+      const estListPrice = Math.max(0, price + gmp);
+      const profit = shares * gmp;
+      const pct = price > 0 ? (gmp / price) * 100 : 0;
 
-      document.getElementById("calcLotsLabel").textContent = `${lots} ${lots === 1 ? "Lot" : "Lots"} (${shares.toLocaleString("en-IN")} shares)`;
-      document.getElementById("calcPriceLabel").textContent = `₹${listPrice}`;
+      document.getElementById("calcLotsLabel").textContent = `${lots} ${lots === 1 ? "Lot" : "Lots"} (${shares.toLocaleString("en-IN")} sh)`;
+      document.getElementById("calcGmpLabel").textContent = `₹${gmp}`;
       document.getElementById("calcInvOut").textContent = formatINR(inv);
-      document.getElementById("calcListOut").textContent = formatINR(listVal);
+      document.getElementById("calcListOut").textContent = `₹${estListPrice.toFixed(0)}`;
+
+      const colorCls = profit > 0 ? "text-[#00b386]" : profit < 0 ? "text-rose-500" : "text-slate-500";
       const pEl = document.getElementById("calcProfitOut");
-      pEl.textContent = `${profit >= 0 ? "+" : ""}${formatINR(profit)} (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%)`;
-      pEl.className = `font-extrabold text-base sm:text-lg mt-0.5 ${profit > 0 ? "text-[#00b386]" : profit < 0 ? "text-rose-500" : "text-slate-500"}`;
+      pEl.textContent = `${profit >= 0 ? "+" : ""}${formatINR(profit)}`;
+      pEl.className = `font-extrabold text-base sm:text-lg mt-0.5 ${colorCls}`;
+
+      const pctEl = document.getElementById("calcPctOut");
+      pctEl.textContent = `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`;
+      pctEl.className = `font-extrabold text-base sm:text-lg mt-0.5 ${colorCls}`;
     }
 
     // =========================================================================
-    // 8. CORE FEATURE 4: DAILY AUTO-SYNC MODAL
+    // 9. DAILY AUTO-SYNC HUB MODAL
     // =========================================================================
     function openSyncModal() {
+      document.getElementById("remoteFeedUrl").value = appConfig.feedUrl || "./ipos.json";
+      document.getElementById("autoSyncToggle").checked = appConfig.autoSyncOnLoad;
       populateExistingDropdown();
-      switchSyncTab(1);
+      switchSyncTab("A");
       document.getElementById("syncModal").classList.remove("hidden");
       document.body.style.overflow = "hidden";
     }
@@ -1854,11 +1989,11 @@ if __name__ == "__main__":
       document.body.style.overflow = "";
     }
 
-    function switchSyncTab(n) {
-      [1, 2, 3].forEach(i => {
-        const btn = document.getElementById(`syncTabBtn${i}`);
-        const panel = document.getElementById(`syncTab${i}`);
-        if (i === n) {
+    function switchSyncTab(tab) {
+      ["A", "B"].forEach(t => {
+        const btn = document.getElementById(`syncTabBtn${t}`);
+        const panel = document.getElementById(`syncTab${t}`);
+        if (t === tab) {
           btn.className = "pb-2.5 px-3 text-xs sm:text-sm font-bold border-b-2 border-[#00b386] text-[#00b386] transition whitespace-nowrap cursor-pointer";
           panel.classList.remove("hidden");
         } else {
@@ -1866,6 +2001,20 @@ if __name__ == "__main__":
           panel.classList.add("hidden");
         }
       });
+    }
+
+    function toggleAutoSyncSetting(enabled) {
+      appConfig.autoSyncOnLoad = enabled;
+      saveConfig();
+      showToast(`Auto-Sync on Page Load ${enabled ? "enabled" : "disabled"}`, "info");
+    }
+
+    async function saveFeedAndSyncNow() {
+      const url = document.getElementById("remoteFeedUrl").value.trim() || "./ipos.json";
+      appConfig.feedUrl = url;
+      saveConfig();
+      const ok = await fetchLiveFeed({ silent: false, customUrl: url });
+      if (ok) closeSyncModal();
     }
 
     function populateExistingDropdown() {
@@ -1883,118 +2032,83 @@ if __name__ == "__main__":
       if (!ipo) return;
       document.getElementById("formId").value = ipo.id;
       document.getElementById("formName").value = ipo.name;
+      document.getElementById("formSymbol").value = ipo.symbol;
       document.getElementById("formStatus").value = ipo.status;
       document.getElementById("formSector").value = ipo.sector;
-      document.getElementById("formDates").value = ipo.dates;
       document.getElementById("formLotSize").value = ipo.lotSize;
+      document.getElementById("formOpenDate").value = ipo.openDate;
+      document.getElementById("formCloseDate").value = ipo.closeDate;
+      document.getElementById("formIssueSizeCr").value = ipo.issueSizeCr;
       document.getElementById("formPriceLow").value = ipo.priceLow;
       document.getElementById("formPriceHigh").value = ipo.priceHigh;
       document.getElementById("formGmp").value = ipo.gmp;
-      document.getElementById("formFreshCr").value = ipo.freshCr;
-      document.getElementById("formOfsCr").value = ipo.ofsCr;
+      document.getElementById("formFreshPct").value = ipo.freshPct;
       document.getElementById("formSubQib").value = ipo.sub.qib;
       document.getElementById("formSubNii").value = ipo.sub.nii;
       document.getElementById("formSubRetail").value = ipo.sub.retail;
-      document.getElementById("formPros").value = (ipo.pros || []).join("\n");
-      document.getElementById("formCons").value = (ipo.cons || []).join("\n");
+      document.getElementById("formSubTotal").value = ipo.sub.total;
+      document.getElementById("formPros").value = ipo.pros.join("\n");
+      document.getElementById("formCons").value = ipo.cons.join("\n");
       updateFormLivePreview();
     }
 
     function buildDraftFromForm() {
-      const priceHigh = Number(document.getElementById("formPriceHigh").value) || 100;
-      const freshCr = Number(document.getElementById("formFreshCr").value) || 0;
-      const ofsCr = Number(document.getElementById("formOfsCr").value) || 0;
-      const qib = Number(document.getElementById("formSubQib").value) || 0;
-      const nii = Number(document.getElementById("formSubNii").value) || 0;
-      const retail = Number(document.getElementById("formSubRetail").value) || 0;
-      const pros = document.getElementById("formPros").value.split("\n").map(s => s.trim()).filter(Boolean);
-      const cons = document.getElementById("formCons").value.split("\n").map(s => s.trim()).filter(Boolean);
-      return {
+      const freshPct = toSafeNum(document.getElementById("formFreshPct").value, 0);
+      return normalizeIPO({
+        id: document.getElementById("formId").value || "draft",
+        name: document.getElementById("formName").value.trim() || "Draft IPO",
+        symbol: document.getElementById("formSymbol").value.trim(),
         status: document.getElementById("formStatus").value,
-        priceHigh,
-        freshCr,
-        ofsCr,
-        gmp: Number(document.getElementById("formGmp").value) || 0,
-        sub: { qib, nii, retail, total: Number(((qib + nii + retail) / 3).toFixed(2)) },
-        pros,
-        cons
-      };
+        sector: document.getElementById("formSector").value.trim(),
+        lotSize: document.getElementById("formLotSize").value,
+        openDate: document.getElementById("formOpenDate").value.trim(),
+        closeDate: document.getElementById("formCloseDate").value.trim(),
+        issueSizeCr: document.getElementById("formIssueSizeCr").value,
+        priceLow: document.getElementById("formPriceLow").value,
+        priceHigh: document.getElementById("formPriceHigh").value,
+        gmp: document.getElementById("formGmp").value,
+        freshPct,
+        ofsPct: Math.max(0, 100 - freshPct),
+        sub: {
+          qib: document.getElementById("formSubQib").value,
+          nii: document.getElementById("formSubNii").value,
+          retail: document.getElementById("formSubRetail").value,
+          total: document.getElementById("formSubTotal").value
+        },
+        pros: document.getElementById("formPros").value.split("\n"),
+        cons: document.getElementById("formCons").value.split("\n"),
+        source: "Manual / Enriched",
+        lastSynced: new Date().toLocaleString("en-IN")
+      });
     }
 
     function updateFormLivePreview() {
       const draft = buildDraftFromForm();
+      if (!draft) return;
       const ev = evaluateIPO(draft, weights);
       document.getElementById("formLiveScoreBadge").innerHTML = `
-        Live Rule Score: <span class="px-2 py-0.5 rounded-md border ${getSignalClasses(ev.signalColor)}">${ev.finalScore}/100 • ${ev.signal}</span>
+        Live Score: <span class="px-2 py-0.5 rounded-md border ${getBadgeClasses(ev.verdictColor)}">${ev.finalScore}/100 • ${ev.verdict}</span>
       `;
     }
 
     function saveIpoFromForm(e) {
       e.preventDefault();
       const id = document.getElementById("formId").value;
-      const priceLow = Number(document.getElementById("formPriceLow").value) || 0;
-      const priceHigh = Number(document.getElementById("formPriceHigh").value) || 0;
-      const lotSize = Number(document.getElementById("formLotSize").value) || 1;
-      const freshCr = Number(document.getElementById("formFreshCr").value) || 0;
-      const ofsCr = Number(document.getElementById("formOfsCr").value) || 0;
-      const qib = Number(document.getElementById("formSubQib").value) || 0;
-      const nii = Number(document.getElementById("formSubNii").value) || 0;
-      const retail = Number(document.getElementById("formSubRetail").value) || 0;
-      const pros = document.getElementById("formPros").value.split("\n").map(s => s.trim()).filter(Boolean);
-      const cons = document.getElementById("formCons").value.split("\n").map(s => s.trim()).filter(Boolean);
-
-      const fields = {
-        name: document.getElementById("formName").value.trim(),
-        status: document.getElementById("formStatus").value,
-        sector: document.getElementById("formSector").value.trim(),
-        dates: document.getElementById("formDates").value.trim(),
-        priceLow, priceHigh, lotSize,
-        minInv: Math.round(priceHigh * lotSize),
-        issueSizeCr: Number((freshCr + ofsCr).toFixed(2)),
-        freshCr, ofsCr,
-        gmp: Number(document.getElementById("formGmp").value) || 0,
-        sub: { qib, nii, snii: 0, bnii: 0, retail, total: Number(((qib + nii + retail) / 3).toFixed(2)), dayNote: "Updated Manually" },
-        pros: pros.length ? pros : ["Added via Daily Sync Manager"],
-        cons: cons.length ? cons : ["Verify RHP details before applying"]
-      };
+      const draft = buildDraftFromForm();
+      if (!draft) return;
 
       if (id) {
         const idx = ipoList.findIndex(i => i.id === id);
-        if (idx !== -1) ipoList[idx] = { ...ipoList[idx], ...fields };
-        showToast(`Updated ${fields.name}`, "success");
+        if (idx !== -1) ipoList[idx] = { ...ipoList[idx], ...draft, id };
+        showToast(`Updated ${draft.name}`, "success");
       } else {
-        ipoList.unshift({
-          id: "ipo-" + Date.now(),
-          exchange: "NSE, BSE",
-          allotment: "TBA",
-          listing: "TBA",
-          financials: { revFY26: "—", revGrowth: "—", patFY26: "—", patMargin: "—", ronw: "—", pe: "—" },
-          ...fields
-        });
-        showToast(`Added ${fields.name} & scored!`, "success");
+        draft.id = "ipo-" + Date.now();
+        ipoList.unshift(draft);
+        showToast(`Added ${draft.name} & scored!`, "success");
       }
-      saveData();
+      saveCachedData();
       refreshAll();
       closeSyncModal();
-    }
-
-    async function fetchRemoteJson() {
-      const url = document.getElementById("remoteFeedUrl").value.trim();
-      if (!url) { showToast("Please paste a valid JSON URL", "error"); return; }
-      try {
-        showToast("Fetching live JSON feed...", "info");
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        if (!Array.isArray(data) || !data.length) throw new Error("JSON must be a non-empty array");
-        ipoList = data;
-        saveData();
-        refreshAll();
-        closeSyncModal();
-        showToast(`Synced & scored ${data.length} Mainboard IPOs!`, "success");
-      } catch (err) {
-        showToast("Sync failed: " + err.message, "error");
-      }
     }
 
     function exportJsonFile() {
@@ -2014,12 +2128,15 @@ if __name__ == "__main__":
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (!Array.isArray(parsed) || !parsed.length) throw new Error("Invalid JSON array");
-          ipoList = parsed;
-          saveData();
+          const arr = extractIpoArray(parsed);
+          if (!arr || arr.length === 0) throw new Error("JSON must contain a non-empty IPO list");
+          const normalized = arr.map(normalizeIPO).filter(Boolean);
+          if (!normalized.length) throw new Error("No valid IPO records found");
+          ipoList = normalized;
+          saveCachedData();
           refreshAll();
           closeSyncModal();
-          showToast(`Imported ${parsed.length} IPOs!`, "success");
+          showToast(`Imported ${normalized.length} IPOs!`, "success");
         } catch (err) {
           showToast("Import failed: " + err.message, "error");
         }
@@ -2028,29 +2145,16 @@ if __name__ == "__main__":
     }
 
     function resetToDefaultSnapshot() {
-      ipoList = JSON.parse(JSON.stringify(DEFAULT_IPO_DATA));
-      saveData();
+      ipoList = DEFAULT_IPO_DATA.map(normalizeIPO).filter(Boolean);
+      saveCachedData();
       refreshAll();
       populateExistingDropdown();
-      showToast("Restored verified 19 Dec 2026 snapshot", "info");
-    }
-
-    function copySnippet(id) {
-      const text = document.getElementById(id).innerText;
-      const ta = document.createElement("textarea");
-      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try {
-        document.execCommand("copy");
-        showToast("Snippet copied to clipboard!", "success");
-      } catch (e) {
-        showToast("Please select and copy manually.", "error");
-      }
-      ta.remove();
+      setSyncStatusPill(false);
+      showToast("Restored 19 Dec 2026 snapshot", "info");
     }
 
     // =========================================================================
-    // 9. CONTROLS, THEME & INITIALIZATION
+    // 10. CONTROLS, THEME & BOOTSTRAP
     // =========================================================================
     function setFilter(f) { currentFilter = f; renderFilterTabs(); renderIpos(); }
     function handleSearch(v) { currentSearch = v; renderIpos(); }
@@ -2059,15 +2163,13 @@ if __name__ == "__main__":
 
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle("dark");
-      try { localStorage.setItem("ipo_pulse_theme_v2", isDark ? "dark" : "light"); } catch (e) {}
+      try { localStorage.setItem("ipo_pulse_theme_v3", isDark ? "dark" : "light"); } catch (e) {}
     }
 
     function initTheme() {
       try {
-        const saved = localStorage.getItem("ipo_pulse_theme_v2");
-        if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
-          document.documentElement.classList.add("dark");
-        }
+        const saved = localStorage.getItem("ipo_pulse_theme_v3");
+        if (saved === "dark") document.documentElement.classList.add("dark");
       } catch (e) {}
     }
 
@@ -2083,9 +2185,17 @@ if __name__ == "__main__":
 
     window.addEventListener("DOMContentLoaded", () => {
       initTheme();
-      loadData();
+      loadConfig();
+      loadCachedData();
       updateWeightUI();
       refreshAll();
+
+      // Zero-click silent auto-load on page open (gracefully falls back if offline/file://)
+      if (appConfig.autoSyncOnLoad && window.location.protocol !== "file:") {
+        fetchLiveFeed({ silent: true });
+      } else {
+        setSyncStatusPill(false);
+      }
     });
   </script>
 </body>
