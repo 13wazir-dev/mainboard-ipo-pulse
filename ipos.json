@@ -1,76 +1,460 @@
-{
-  "updated_at": "19 Dec 2026, 07:45 PM IST",
-  "count": 5,
-  "ipos": [
-    {
-      "symbol": "APPLCONTNR",
-      "name": "APPL Containers Limited",
-      "status": "Active",
-      "openDate": "17-Dec-2026",
-      "closeDate": "21-Dec-2026",
-      "priceBand": "Rs.774 to Rs.819",
-      "issueSize": "2621500",
-      "totalSubscription": "1.4451840549303834",
-      "source": "NSE Official",
-      "gmp": 0,
-      "pros": [],
-      "cons": []
+[
+  {
+    "id": "anjali-labtech",
+    "name": "Anjali Labtech Limited",
+    "status": "Open",
+    "dates": "18 Dec – 22 Dec 2026",
+    "allotment": "23 Dec 2026",
+    "listing": "28 Dec 2026",
+    "sector": "Lab-Grown Diamonds & Tech",
+    "exchange": "NSE, BSE",
+    "priceLow": 512,
+    "priceHigh": 539,
+    "lotSize": 27,
+    "minInv": 14553,
+    "issueSizeCr": 1100,
+    "freshCr": 925,
+    "ofsCr": 175,
+    "gmp": 266,
+    "sub": {
+      "total": 2.91,
+      "qib": 0.01,
+      "nii": 6.69,
+      "snii": 5.82,
+      "bnii": 7.12,
+      "retail": 2.95,
+      "dayNote": "Day 2 (19 Dec, 5:37 PM)"
     },
-    {
-      "symbol": "CARLINDIA",
-      "name": "Carlsberg India Limited",
-      "status": "Active",
-      "openDate": "17-Dec-2026",
-      "closeDate": "21-Dec-2026",
-      "priceBand": "Rs.404 to Rs.425",
-      "issueSize": "60493222",
-      "totalSubscription": "1.6777281263014887",
-      "source": "NSE Official",
-      "gmp": 0,
-      "pros": [],
-      "cons": []
+    "financials": {
+      "revFY26": "₹615.5 Cr",
+      "revGrowth": "+66.1% 2Y CAGR",
+      "patFY26": "₹200.9 Cr",
+      "patMargin": "32.6%",
+      "ronw": "31.4%",
+      "pe": "29.5x"
     },
-    {
-      "symbol": "HOTELPOLO",
-      "name": "Hotel Polo Towers Limited",
-      "status": "Active",
-      "openDate": "17-Dec-2026",
-      "closeDate": "21-Dec-2026",
-      "priceBand": "Rs.255 to Rs.268",
-      "issueSize": "11154928",
-      "totalSubscription": "0.06403806461144348",
-      "source": "NSE Official",
-      "gmp": 0,
-      "pros": [],
-      "cons": []
+    "pros": [
+      "In-house MPCVD diamond-growing machine manufacturing reduces external supplier dependence",
+      "Robotic diamond polishing drives industry-leading 32.6% PAT margin and 66% revenue CAGR (FY24–26)",
+      "84% fresh issue (₹925 Cr) dedicated to Surat Corporate House capex expansion and debt repayment",
+      "Strong revenue and profit growth with FY26 PAT rising 37% YoY to ₹200.92 Cr"
+    ],
+    "cons": [
+      "High exposure to global lab-grown diamond price volatility and export forex fluctuations",
+      "Capital-intensive expansion project in Surat carries execution timeline risk",
+      "QIB institutional subscription still awaited before final bidding day (22 Dec)"
+    ]
+  },
+  {
+    "id": "carlsberg-india",
+    "name": "Carlsberg India Limited",
+    "status": "Open",
+    "dates": "17 Dec – 21 Dec 2026",
+    "allotment": "22 Dec 2026",
+    "listing": "24 Dec 2026",
+    "sector": "Alcobev & Breweries",
+    "exchange": "NSE, BSE",
+    "priceLow": 404,
+    "priceHigh": 425,
+    "lotSize": 35,
+    "minInv": 14875,
+    "issueSizeCr": 3672.8,
+    "freshCr": 0,
+    "ofsCr": 3672.8,
+    "gmp": 91,
+    "sub": {
+      "total": 2.32,
+      "qib": 0.28,
+      "nii": 5.44,
+      "snii": 6.1,
+      "bnii": 5.11,
+      "retail": 2.15,
+      "dayNote": "Day 2 (19 Dec, 5:30 PM)"
     },
-    {
-      "symbol": "UJINPHARMA",
-      "name": "Ujin Pharma Limited",
-      "status": "Active",
-      "openDate": "17-Dec-2026",
-      "closeDate": "21-Dec-2026",
-      "priceBand": "Rs.145 to Rs.153",
-      "issueSize": "13405980",
-      "totalSubscription": "1.150156870292213",
-      "source": "NSE Official",
-      "gmp": 0,
-      "pros": [],
-      "cons": []
+    "financials": {
+      "revFY26": "₹8,708.8 Cr",
+      "revGrowth": "+14.6% Net CAGR",
+      "patFY26": "₹534.5 Cr",
+      "patMargin": "6.1%",
+      "ronw": "24.2%",
+      "pe": "44.8x"
     },
-    {
-      "symbol": "ANJALILAB",
-      "name": "Anjali Labtech Limited",
-      "status": "Active",
-      "openDate": "18-Dec-2026",
-      "closeDate": "22-Dec-2026",
-      "priceBand": "Rs.512 to Rs.539",
-      "issueSize": "15039062",
-      "totalSubscription": "1.9221303163721248",
-      "source": "NSE Official",
-      "gmp": 0,
-      "pros": [],
-      "cons": []
-    }
-  ]
-}
+    "pros": [
+      "Market leader portfolio of iconic global brands (Tuborg, Carlsberg) across mainstream and premium beer tiers",
+      "Direct presence across 21 Indian markets reaching 80,000 outlets via 7 owned breweries and 9 co-manufacturing units",
+      "Strong 20.9% EBITDA margin with consistent PAT growth (+22% YoY to ₹534.5 Cr in FY26)",
+      "Backed by Carlsberg Group's 178 years of global brewing heritage"
+    ],
+    "cons": [
+      "100% Offer for Sale (₹3,672.8 Cr) — zero fresh capital enters the company for growth",
+      "Heavy single-product concentration: 69.69% of gross sales depend on Tuborg Strong",
+      "High geographic concentration with top 7 states generating 90.3% of gross sales",
+      "Strict state-level excise regulation and alcohol taxation policy risk"
+    ]
+  },
+  {
+    "id": "appl-containers",
+    "name": "APPL Containers Limited",
+    "status": "Open",
+    "dates": "17 Dec – 21 Dec 2026",
+    "allotment": "22 Dec 2026",
+    "listing": "24 Dec 2026",
+    "sector": "Industrial Products & Containers",
+    "exchange": "NSE, BSE",
+    "priceLow": 774,
+    "priceHigh": 819,
+    "lotSize": 18,
+    "minInv": 14742,
+    "issueSizeCr": 306.72,
+    "freshCr": 100.74,
+    "ofsCr": 205.98,
+    "gmp": 25,
+    "sub": {
+      "total": 3.73,
+      "qib": 10.71,
+      "nii": 0.71,
+      "snii": 0.65,
+      "bnii": 0.74,
+      "retail": 1.03,
+      "dayNote": "Day 2 (18 Dec, 5:00 PM)"
+    },
+    "financials": {
+      "revFY26": "₹117.6 Cr",
+      "revGrowth": "-30.6% 2Y CAGR",
+      "patFY26": "₹15.7 Cr",
+      "patMargin": "13.4%",
+      "ronw": "16.8%",
+      "pe": "69.8x"
+    },
+    "pros": [
+      "Strong institutional demand with QIB category oversubscribed 10.71x by Day 2",
+      "Healthy 16.84% RoNW and expanding 13.4% PAT margin in niche shipping container manufacturing",
+      "Fresh issue proceeds utilized for ₹16 Cr debt repayment and ₹55 Cr working capital expansion",
+      "Diversified into container leasing in FY26 alongside Bhavnagar manufacturing base"
+    ],
+    "cons": [
+      "High 67.2% Offer for Sale component (₹205.98 Cr out of ₹306.72 Cr)",
+      "Declining revenue and declining profit trend over FY24–FY26 (-30.6% revenue CAGR)",
+      "Stretched valuation multiple relative to recent earnings dip and cyclical logistics demand"
+    ]
+  },
+  {
+    "id": "ujin-pharma",
+    "name": "Ujin Pharma Limited",
+    "status": "Open",
+    "dates": "17 Dec – 21 Dec 2026",
+    "allotment": "22 Dec 2026",
+    "listing": "24 Dec 2026",
+    "sector": "Pharma & Specialty Chemicals",
+    "exchange": "NSE, BSE",
+    "priceLow": 145,
+    "priceHigh": 153,
+    "lotSize": 90,
+    "minInv": 13770,
+    "issueSizeCr": 293.02,
+    "freshCr": 181.6,
+    "ofsCr": 111.42,
+    "gmp": 5.5,
+    "sub": {
+      "total": 1.42,
+      "qib": 2.76,
+      "nii": 1.86,
+      "snii": 0.7,
+      "bnii": 2.43,
+      "retail": 0.46,
+      "dayNote": "Day 2 (18 Dec, 5:55 PM)"
+    },
+    "financials": {
+      "revFY26": "₹2,211.3 Cr",
+      "revGrowth": "+35.2% YoY",
+      "patFY26": "₹45.2 Cr",
+      "patMargin": "2.04%",
+      "ronw": "19.5%",
+      "pe": "18.6x"
+    },
+    "pros": [
+      "Reasonable valuation at ~18.6x pre-IPO P/E compared to listed peer median of 37.35x",
+      "Strong FY26 revenue growth (+35% YoY to ₹2,211 Cr) and sharp PAT expansion to ₹45.16 Cr",
+      "62% fresh issue directed toward ₹32 Cr debt repayment and Altra Pharma-Chem subsidiary acquisition",
+      "Established long-term customer relationships across 177+ pharma and agrochem clients"
+    ],
+    "cons": [
+      "Very thin PAT margin of 2.04% reflecting trading-heavy chemical distribution model",
+      "Moderate 38% Offer for Sale component with muted retail interest so far (0.46x)",
+      "Working-capital intensive supply chain sensitive to raw material price swings"
+    ]
+  },
+  {
+    "id": "hotel-polo-towers",
+    "name": "Hotel Polo Towers Limited",
+    "status": "Open",
+    "dates": "17 Dec – 21 Dec 2026",
+    "allotment": "22 Dec 2026",
+    "listing": "24 Dec 2026",
+    "sector": "Hospitality & Hotels",
+    "exchange": "NSE, BSE",
+    "priceLow": 255,
+    "priceHigh": 268,
+    "lotSize": 55,
+    "minInv": 14740,
+    "issueSizeCr": 418,
+    "freshCr": 250,
+    "ofsCr": 168,
+    "gmp": 0,
+    "sub": {
+      "total": 0.09,
+      "qib": 0,
+      "nii": 0.25,
+      "snii": 0.04,
+      "bnii": 0.35,
+      "retail": 0.07,
+      "dayNote": "Day 2 (18 Dec, 5:07 PM)"
+    },
+    "financials": {
+      "revFY26": "₹131.3 Cr",
+      "revGrowth": "+11.3% YoY",
+      "patFY26": "₹21.7 Cr",
+      "patMargin": "15.8%",
+      "ronw": "16.6%",
+      "pe": "71.7x"
+    },
+    "pros": [
+      "Largest hotel group in Northeast India's 7 Sister States with 42.1% EBITDA margin",
+      "Diversified revenue mix with Food & Beverages contributing 39.8% in FY26",
+      "Expansion pipeline of 10 hotels adding 750+ keys plus ₹41.4 Cr debt repayment from fresh issue"
+    ],
+    "cons": [
+      "Past regulatory inquiries from SFIO, ED and CBI linked to Rose Valley plus ₹17.57 Cr Kolkata floatel legal dispute",
+      "Stretched valuation at 71.7x pre-IPO P/E — more expensive than Indian Hotels (62.3x) and EIH (33.3x)",
+      "High geographic concentration with 80.3% revenue from Northeast India and all properties on leased land",
+      "Declining PAT in FY26 (-2% YoY) alongside weak 0.09x subscription and zero QIB bids so far"
+    ]
+  },
+  {
+    "id": "sagar-defence",
+    "name": "Sagar Defence Engineering Limited",
+    "status": "Upcoming",
+    "dates": "22 Dec – 24 Dec 2026",
+    "allotment": "28 Dec 2026",
+    "listing": "30 Dec 2026",
+    "sector": "Defence Tech & Unmanned Systems",
+    "exchange": "NSE, BSE",
+    "priceLow": 93,
+    "priceHigh": 98,
+    "lotSize": 153,
+    "minInv": 14994,
+    "issueSizeCr": 3409.29,
+    "freshCr": 1199.79,
+    "ofsCr": 2209.5,
+    "gmp": 27,
+    "sub": {
+      "total": 0,
+      "qib": 0,
+      "nii": 0,
+      "snii": 0,
+      "bnii": 0,
+      "retail": 0,
+      "dayNote": "Opens 22 Dec 2026"
+    },
+    "financials": {
+      "revFY26": "₹254.6 Cr",
+      "revGrowth": "+153.9% 2Y CAGR",
+      "patFY26": "₹87.9 Cr",
+      "patMargin": "34.5%",
+      "ronw": "29.8%",
+      "pe": "92.0x"
+    },
+    "pros": [
+      "Explosive defence-tech growth with 153.9% revenue CAGR and 34.5% PAT margin in FY26",
+      "Niche moat in autonomous unmanned marine and defence engineering systems",
+      "₹1,200 Cr fresh issue funds R&D, capex expansion and indigenous defence manufacturing"
+    ],
+    "cons": [
+      "High 64.8% Offer for Sale component (₹2,209.5 Cr promoter/investor exit)",
+      "Stretched valuation multiple on a ₹255 Cr revenue base",
+      "Heavy dependence on government defence procurement cycles and lumpy order execution"
+    ]
+  },
+  {
+    "id": "supreet-chemicals",
+    "name": "Supreet Chemicals Limited",
+    "status": "Upcoming",
+    "dates": "22 Dec – 24 Dec 2026",
+    "allotment": "28 Dec 2026",
+    "listing": "30 Dec 2026",
+    "sector": "Specialty Chemicals",
+    "exchange": "NSE, BSE",
+    "priceLow": 134,
+    "priceHigh": 142,
+    "lotSize": 105,
+    "minInv": 14910,
+    "issueSizeCr": 400,
+    "freshCr": 400,
+    "ofsCr": 0,
+    "gmp": 10,
+    "sub": {
+      "total": 0,
+      "qib": 0,
+      "nii": 0,
+      "snii": 0,
+      "bnii": 0,
+      "retail": 0,
+      "dayNote": "Opens 22 Dec 2026"
+    },
+    "financials": {
+      "revFY26": "₹512.0 Cr",
+      "revGrowth": "+18.4% YoY",
+      "patFY26": "₹46.8 Cr",
+      "patMargin": "9.1%",
+      "ronw": "18.2%",
+      "pe": "24.1x"
+    },
+    "pros": [
+      "100% Fresh Issue (₹400 Cr) — entire capital supports capex expansion and balance sheet strength",
+      "Zero OFS shows high promoter conviction and clean equity alignment",
+      "Established specialty chemical intermediate portfolio with steady revenue growth"
+    ],
+    "cons": [
+      "Specialty chemical margins exposed to raw material price volatility and Chinese competition",
+      "Strict environmental and pollution-control compliance costs",
+      "Institutional demand yet to be tested when bidding opens on 22 Dec"
+    ]
+  },
+  {
+    "id": "krishna-buildspace",
+    "name": "Krishna Buildspace Limited",
+    "status": "Upcoming",
+    "dates": "22 Dec – 24 Dec 2026",
+    "allotment": "28 Dec 2026",
+    "listing": "30 Dec 2026",
+    "sector": "EPC & Infrastructure Construction",
+    "exchange": "NSE, BSE",
+    "priceLow": 129,
+    "priceHigh": 136,
+    "lotSize": 110,
+    "minInv": 14960,
+    "issueSizeCr": 134.64,
+    "freshCr": 122.4,
+    "ofsCr": 12.24,
+    "gmp": 0,
+    "sub": {
+      "total": 0,
+      "qib": 0,
+      "nii": 0,
+      "snii": 0,
+      "bnii": 0,
+      "retail": 0,
+      "dayNote": "Opens 22 Dec 2026"
+    },
+    "financials": {
+      "revFY26": "₹255.8 Cr",
+      "revGrowth": "+39.6% YoY",
+      "patFY26": "₹25.1 Cr",
+      "patMargin": "9.8%",
+      "ronw": "30.7%",
+      "pe": "16.5x"
+    },
+    "pros": [
+      "Strong ₹703.8 Cr order book (2.7x FY26 revenue) across 29 ongoing EPC projects",
+      "High 30.73% RoNW, 66% PAT growth in FY26, and reasonable 16.5x pre-IPO P/E valuation",
+      "90.9% fresh issue with minimal 9.1% OFS and high 71.2% post-IPO promoter holding"
+    ],
+    "cons": [
+      "Negative operating cash flow in FY26 (-₹1.6 Cr) and H1 FY27 (-₹8.57 Cr)",
+      "Regulatory legal debarment notice by Gujarat R&B division (challenged in High Court)",
+      "High customer concentration with single client contributing 55.7% of H1 FY27 revenue"
+    ]
+  },
+  {
+    "id": "sillverton-industries",
+    "name": "Sillverton Industries Limited",
+    "status": "Closed",
+    "dates": "16 Dec – 18 Dec 2026",
+    "allotment": "22 Dec 2026",
+    "listing": "23 Dec 2026",
+    "sector": "Specialty Paper & Packaging",
+    "exchange": "NSE, BSE",
+    "priceLow": 68,
+    "priceHigh": 72,
+    "lotSize": 208,
+    "minInv": 14976,
+    "issueSizeCr": 425,
+    "freshCr": 255.8,
+    "ofsCr": 169.2,
+    "gmp": 2,
+    "sub": {
+      "total": 7.48,
+      "qib": 3.23,
+      "nii": 16.18,
+      "snii": 13.45,
+      "bnii": 17.55,
+      "retail": 6.09,
+      "dayNote": "Closed 18 Dec (Final)"
+    },
+    "financials": {
+      "revFY26": "₹1,048.4 Cr",
+      "revGrowth": "+14.2% YoY",
+      "patFY26": "₹61.2 Cr",
+      "patMargin": "5.8%",
+      "ronw": "18.9%",
+      "pe": "19.9x"
+    },
+    "pros": [
+      "Superior 18.9% RoNW and 20.4% H1 FY27 EBITDA margin outperforming all listed paper peers",
+      "Strategic diversification into high-margin cupstock and flexible packaging paper (360,000 MTPA)",
+      "Captive green energy plants and UP Mega Unit SGST subsidies boost cost competitiveness",
+      "60.2% fresh issue for sustainability capex and debt reduction; solid 7.48x final subscription"
+    ],
+    "cons": [
+      "Premium Price-to-Book (2.88x) compared to listed paper peers (0.5x–1.17x)",
+      "Moderate 39.8% Offer for Sale component and cyclical pulp/waste-paper input costs",
+      "Muted pre-listing grey market sentiment (+2.8% GMP)"
+    ]
+  },
+  {
+    "id": "svatantra-microfin",
+    "name": "Svatantra Microfin Limited",
+    "status": "Closed",
+    "dates": "16 Dec – 18 Dec 2026",
+    "allotment": "21 Dec 2026",
+    "listing": "23 Dec 2026",
+    "sector": "NBFC-MFI / Microfinance",
+    "exchange": "NSE, BSE",
+    "priceLow": 104,
+    "priceHigh": 110,
+    "lotSize": 136,
+    "minInv": 14960,
+    "issueSizeCr": 2115,
+    "freshCr": 1365,
+    "ofsCr": 750,
+    "gmp": 2,
+    "sub": {
+      "total": 2.45,
+      "qib": 5.36,
+      "nii": 1.68,
+      "snii": 1.83,
+      "bnii": 1.61,
+      "retail": 1.13,
+      "dayNote": "Closed 18 Dec (Final)"
+    },
+    "financials": {
+      "revFY26": "₹4,120.9 Cr",
+      "revGrowth": "+20.0% YoY",
+      "patFY26": "₹649.4 Cr",
+      "patMargin": "15.8%",
+      "ronw": "15.6%",
+      "pe": "15.7x"
+    },
+    "pros": [
+      "2nd largest and fastest-growing NBFC-MFI backed by Ananya Birla & Aditya Birla Group",
+      "Strong QIB confidence (5.36x QIB, ₹631 Cr anchor book incl. SBI MF, ICICI Pru, IFC)",
+      "Geographically diversified network of 2,267+ branches across 20 states and 416 districts",
+      "64.5% fresh issue (₹1,365 Cr) augments Tier-1 capital base; reasonable 15.7x FY26 P/E"
+    ],
+    "cons": [
+      "Unsecured microfinance lending portfolio carries rural credit cycle and asset-quality risk",
+      "Negative operating cash flow (-₹5,393 Cr in FY26 due to rapid loan book expansion) and 3.93x debt-to-equity",
+      "Flat grey market premium (+1.8% GMP) and modest retail subscription (1.13x)"
+    ]
+  }
+]
